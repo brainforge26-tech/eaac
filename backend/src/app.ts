@@ -9,7 +9,19 @@ const app: Application = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors({ origin: ['http://localhost:3000', 'https://dohsedu.com'], credentials: true }));
+app.use(cors({ 
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (origin.startsWith('http://localhost:') || 
+        origin.endsWith('.vercel.app') || 
+        origin.endsWith('dohsedu.com')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  }, 
+  credentials: true 
+}));
 
 
 app.use(cookeParser());
