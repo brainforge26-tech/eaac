@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea'
 const schema = z.object({
   name: z.string().trim().min(2, 'Full name is required'),
   email: z.string().trim().email('Enter a valid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(4, 'Password must be at least 4 characters'),
   phone: z.string().trim().optional(),
   subject: z.string().trim().min(1, 'Subject is required'),
   experienceYears: z.coerce.number().min(0, 'Must be 0 or more'),

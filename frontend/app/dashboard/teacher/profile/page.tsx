@@ -26,8 +26,8 @@ const profileSchema = z.object({
 const passwordSchema = z
   .object({
     oldPassword: z.string().min(4, 'Current password is required'),
-    newPassword: z.string().min(6, 'New password must be at least 6 characters'),
-    confirmPassword: z.string().min(6, 'Please confirm your new password'),
+    newPassword: z.string().min(4, 'New password must be at least 4 characters'),
+    confirmPassword: z.string().min(4, 'Please confirm your new password'),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
     message: 'Passwords do not match',

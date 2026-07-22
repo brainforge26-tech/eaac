@@ -26,10 +26,10 @@ import { Textarea } from '@/components/ui/textarea'
 const studentSchema = z.object({
   name: z.string().trim().min(3, 'Full name is required.'),
   email: z.string().trim().email('A valid email is required.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
+  password: z.string().min(4, 'Password must be at least 4 characters.'),
   phone: z.string().trim().min(8, 'Phone number is required.'),
   guardian: z.string().trim().min(2, 'Guardian name is required.'),
-  address: z.string().trim().min(6, 'Address is required.'),
+  address: z.string().trim().min(4, 'Address is required.'),
   status: z.enum(['active', 'inactive']),
 })
 

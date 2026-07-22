@@ -11,7 +11,7 @@ const updateAdminProfileSchema = z.object({
 const changeAdminPasswordSchema = z.object({
   body: z.object({
     oldPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+    newPassword: z.string().min(4, 'New password must be at least 4 characters'),
     confirmPassword: z.string().min(1, 'Please confirm your new password'),
   }),
 })

@@ -26,7 +26,7 @@ export default function MouseFollower() {
 
   return (
     <motion.div
-      className="fixed top-0 left-0 w-6 h-6 rounded-full bg-blue-500 pointer-events-none z-[9999]"
+      className="hidden md:block fixed top-0 left-0 w-6 h-6 rounded-full bg-blue-500 pointer-events-none z-[9999]"
       animate={{
         x: position.x - 12,
         y: position.y - 12,
