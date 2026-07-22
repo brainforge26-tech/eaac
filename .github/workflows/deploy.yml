@@ -32,6 +32,7 @@ jobs:
             
             echo "--- Updating Frontend ---"
             cd ../frontend
+            echo "NEXT_PUBLIC_API_URL=https://api.dohsedu.com/api" > .env.local
             npm install
             npm run build
             pm2 restart project-web
