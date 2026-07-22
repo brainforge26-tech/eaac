@@ -9,7 +9,7 @@ const app: Application = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors({ origin: ['http://localhost:3000','https://eaac.vercel.app',"http://localhost:3001"], credentials: true }));
+app.use(cors({ origin: ['http://localhost:3000', 'https://dohsedu.com'], credentials: true }));
 
 
 app.use(cookeParser());
