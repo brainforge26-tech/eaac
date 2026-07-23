@@ -81,8 +81,15 @@ const updateCourseInDb = async (id: string, payload: Partial<ICourse>) => {
 };
 
 const deleteCourseFromDb = async (id: string) => {
-  const result = await prisma.course.delete({ where: { id } });
-  return result;
+  return await prisma.$transaction(async (tx) => {
+    // Delete related records that might prevent course deletion
+    await tx.enrollment.deleteMany({ where: { courseId: id } });
+    await tx.review.deleteMany({ where: { courseId: id } });
+    
+    // Delete the course itself
+    const result = await tx.course.delete({ where: { id } });
+    return result;
+  });
 };
 
 const assignTeacherToCourseInDb = async (courseId: string, teacherId: string | null) => {
