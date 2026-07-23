@@ -35,8 +35,6 @@ export function middleware(request: NextRequest) {
     "bf_access_token"
   )?.value;
 
-  console.log("=== MIDDLEWARE DEBUG ===");
-  console.log("Path:", pathname);
   console.log("Access Token:", accessToken);
 
   let userInfo: DecodedToken | null = null;

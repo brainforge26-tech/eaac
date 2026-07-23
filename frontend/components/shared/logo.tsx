@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { GraduationCap } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function Logo({
@@ -12,14 +12,18 @@ export function Logo({
   compact?: boolean
 }) {
   return (
-    <Link href={href} className={cn('flex items-center gap-2.5', className)}>
-      <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-        <GraduationCap className="size-5" />
+    <Link href={href} className={cn('flex items-center gap-3 transition-transform hover:scale-105 active:scale-95', className)}>
+      <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#146373] to-[#0a4656] text-white shadow-md ring-1 ring-[#146373]/20">
+        <BookOpen className="size-5.5" />
       </span>
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className="font-display text-base font-bold text-foreground">Exellence Academy</span>
-          <span className="text-[11px] font-medium text-muted-foreground">কোচিং সেন্টার</span>
+          <span className="font-display text-[22px] font-bold tracking-tight text-[#146373]">
+            DOHS
+          </span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#146373]/70">
+            Coaching Center
+          </span>
         </span>
       )}
     </Link>

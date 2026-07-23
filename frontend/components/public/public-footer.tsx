@@ -89,7 +89,7 @@ export function PublicFooter() {
 
     <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm text-[#8FA2B8] sm:flex-row">
   <p>
-    &copy; {new Date().getFullYear()} Excellence Academy. সর্বস্বত্ব সংরক্ষিত।
+    &copy; {new Date().getFullYear()} DOHS Coaching Center. সর্বস্বত্ব সংরক্ষিত।
   </p>
 
   <p>
@@ -99,7 +99,7 @@ export function PublicFooter() {
   <p>
     Developed by{" "}
     <Link
-      href="https://www.linkedin.com/in/mahim62?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+      href="#"
       target="_blank"
       rel="noopener noreferrer"
       className="
@@ -109,7 +109,7 @@ export function PublicFooter() {
         hover:text-[#F9801D]
       "
     >
-      Md Mydul Islam
+      BrainForge26 Software Ltd
     </Link>
   </p>
 </div>

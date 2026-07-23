@@ -381,7 +381,7 @@ export default function AdminPaymentMethodsPage() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="pm-acname">Account Name <span className="text-destructive">*</span></Label>
-                <Input id="pm-acname" {...form.register('accountName')} disabled={saving} placeholder="e.g. Bright Future Academy" />
+                <Input id="pm-acname" {...form.register('accountName')} disabled={saving} placeholder="e.g. DOHS Coaching Center" />
                 {form.formState.errors.accountName && (
                   <p className="text-xs text-destructive">{form.formState.errors.accountName.message}</p>
                 )}

@@ -97,7 +97,7 @@ export function CourseEnrollDetails({ course }: CourseEnrollDetailsProps) {
               </div>
               <div className="space-y-2 rounded-2xl bg-white/90 p-4 shadow-sm">
                 <p className="text-sm text-muted-foreground">Bank details</p>
-                <p className="font-medium text-foreground">Bank: Bright Future Bank</p>
+                <p className="font-medium text-foreground">Bank: DOHS Bank</p>
                 <p className="text-sm text-muted-foreground">Account: 0123456789</p>
                 <p className="text-sm text-muted-foreground">Branch: Main Campus</p>
                 <p className="text-sm text-muted-foreground">Reference: {course.title}</p>

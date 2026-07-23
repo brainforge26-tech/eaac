@@ -470,7 +470,7 @@ export function HeroSection() {
 
               src="/st.png"
 
-              alt="Excellence Academic Coaching"
+              alt="DOHS Coaching Center"
 
               width={700}
 

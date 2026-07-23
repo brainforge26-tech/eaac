@@ -113,7 +113,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
               <div>
                 <p className="font-display text-base font-semibold leading-tight">
-                  ব্রাইট ফিউচার
+                  DOHS
                 </p>
                 <p className="text-xs text-white/60">কোচিং সেন্টার</p>
               </div>
@@ -166,7 +166,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
           <div>
             <p className="font-display text-base font-semibold leading-tight">
-              ব্রাইট ফিউচার
+              DOHS
             </p>
             <p className="text-xs text-white/60">কোচিং সেন্টার</p>
           </div>

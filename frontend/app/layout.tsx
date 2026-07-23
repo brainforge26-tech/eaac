@@ -7,7 +7,7 @@ import './globals.css'
 import MouseFollower from '@/components/MouseFollower'
 
 export const metadata: Metadata = {
-  title: 'Bright Future Coaching Center — Management System',
+  title: 'DOHS Coaching Center — Management System',
   description:
     'A modern coaching center management platform for admins, teachers, and students. Manage courses, enrollments, notices, and more.',
   generator: 'v0.app',

@@ -148,7 +148,7 @@ export function RegisterPage() {
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="max-w-xl space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-sm font-medium text-emerald-600 shadow-sm">
             <Sparkles className="size-4" />
-            Join Bright Future today
+            Join DOHS Coaching Center today
           </div>
           <div className="space-y-3">
             <h1 className="font-display text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
