@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { KeyRound, Loader2, Save, X } from 'lucide-react'
 
 import { getUser, updateUser, type ServerUser } from '@/serverdata/users'
+import { getStudentById, updateStudent, type ServerStudent } from '@/serverdata/students'
 import { changePasswordApi } from '@/serverdata/auth'
 import { SectionCard } from '@/components/dashboard/section-card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -21,6 +22,8 @@ import { formatDate } from '@/lib/format'
 const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters'),
   phone: z.string().trim().optional(),
+  className: z.string().trim().optional(),
+  schoolName: z.string().trim().optional(),
 })
 
 const passwordSchema = z
@@ -40,6 +43,7 @@ type PasswordFormValues = z.infer<typeof passwordSchema>
 export default function StudentProfilePage() {
   const { user } = useAuth()
   const [student, setStudent] = useState<ServerUser | undefined>(undefined)
+  const [studentProfile, setStudentProfile] = useState<ServerStudent | undefined>(undefined)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [editingProfile, setEditingProfile] = useState(false)
@@ -50,7 +54,7 @@ export default function StudentProfilePage() {
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: '', phone: '' },
+    defaultValues: { name: '', phone: '', className: '', schoolName: '' },
   })
 
   const passwordForm = useForm<PasswordFormValues>({
@@ -60,10 +64,16 @@ export default function StudentProfilePage() {
 
   useEffect(() => {
     if (!user?.id) return
-    getUser(user.id)
-      .then((data) => {
-        setStudent(data)
-        profileForm.reset({ name: data.name ?? '', phone: data.phone ?? '' })
+    Promise.all([getUser(user.id), getStudentById(user.id).catch(() => undefined)])
+      .then(([userData, profileData]) => {
+        setStudent(userData)
+        setStudentProfile(profileData)
+        profileForm.reset({
+          name: userData.name ?? '',
+          phone: userData.phone ?? '',
+          className: profileData?.className ?? '',
+          schoolName: profileData?.schoolName ?? '',
+        })
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))
@@ -73,12 +83,21 @@ export default function StudentProfilePage() {
     if (!user?.id) return
     setUploading(true)
     try {
-      const updated = await updateUser(user.id, {
+      const updatedUser = await updateUser(user.id, {
         name: values.name,
         phone: values.phone || undefined,
         ...(avatarFileRef.current ? { avatar: avatarFileRef.current } : {}),
       })
-      setStudent(updated)
+      setStudent(updatedUser)
+
+      const updatedStudentProfile = await updateStudent(user.id, {
+        name: values.name,
+        phone: values.phone || undefined,
+        className: values.className || undefined,
+        schoolName: values.schoolName || undefined,
+      })
+      setStudentProfile(updatedStudentProfile)
+
       avatarFileRef.current = null
       setAvatarPreview(null)
       toast.success('Profile updated successfully')
@@ -105,7 +124,12 @@ export default function StudentProfilePage() {
     avatarFileRef.current = null
     if (avatarPreview) URL.revokeObjectURL(avatarPreview)
     setAvatarPreview(null)
-    profileForm.reset({ name: student?.name ?? '', phone: student?.phone ?? '' })
+    profileForm.reset({
+      name: student?.name ?? '',
+      phone: student?.phone ?? '',
+      className: studentProfile?.className ?? '',
+      schoolName: studentProfile?.schoolName ?? '',
+    })
   }
 
   if (loading) {
@@ -165,6 +189,8 @@ export default function StudentProfilePage() {
               <h2 className="font-display text-xl font-semibold text-foreground">{student.name}</h2>
               <p className="text-sm text-muted-foreground">Email: {student.email}</p>
               <p className="text-sm text-muted-foreground">Phone: {student.phone ?? '—'}</p>
+              <p className="text-sm text-muted-foreground">Class: <span className="font-medium text-foreground">{studentProfile?.className ?? 'Not specified'}</span></p>
+              <p className="text-sm text-muted-foreground">School / College: <span className="font-medium text-foreground">{studentProfile?.schoolName ?? 'Not specified'}</span></p>
               <p className="text-sm text-muted-foreground">Role: {student.role}</p>
               <p className="text-sm text-muted-foreground">Joined: {formatDate(student.createdAt)}</p>
             </div>
@@ -201,6 +227,16 @@ export default function StudentProfilePage() {
               {profileForm.formState.errors.phone && (
                 <p className="text-sm text-destructive">{profileForm.formState.errors.phone.message}</p>
               )}
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="student-class">Class <span className="text-muted-foreground text-xs">(e.g. Class 10, HSC 1st Year)</span></Label>
+              <Input id="student-class" placeholder="e.g. Class 10 / HSC 2nd Year" {...profileForm.register('className')} disabled={uploading} />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="student-school">School / College Name <span className="text-muted-foreground text-xs">(optional)</span></Label>
+              <Input id="student-school" placeholder="e.g. Dhaka Residential Model College" {...profileForm.register('schoolName')} disabled={uploading} />
             </div>
 
             <div className="flex gap-2">

@@ -18,6 +18,7 @@ const getAllStudents = catchAsync(async (req, res) => {
     searchTerm: req.query.searchTerm as string,
     email: req.query.email as string,
     status: req.query.status as string,
+    className: req.query.className as string,
   };
   const result = await StudentService.getAllStudentsFromDb(filters, req.query);
   sendResponse(res, {

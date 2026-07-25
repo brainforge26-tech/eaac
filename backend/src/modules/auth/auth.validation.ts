@@ -6,6 +6,8 @@ const registerUserSchema = z.object({
     email: z.string().email('Invalid email address'),
     password: z.string().min(4, 'Password must be at least 4 characters'),
     phone: z.string().optional().nullable(),
+    className: z.string().optional().nullable(),
+    schoolName: z.string().optional().nullable(),
   }),
 });
 

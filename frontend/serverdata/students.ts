@@ -26,6 +26,8 @@ export interface ServerStudent {
   updatedAt: string
   guardian: string | null
   address: string | null
+  className: string | null
+  schoolName: string | null
   status: string
   profile: ServerStudentProfile | null
 }
@@ -34,6 +36,7 @@ export interface StudentFilters {
   searchTerm?: string
   status?: string
   email?: string
+  className?: string
   page?: number
   limit?: number
 }
@@ -51,6 +54,8 @@ export interface CreateStudentPayload {
   avatar?: string
   guardian?: string
   address?: string
+  className?: string
+  schoolName?: string
   status?: string
   gender?: string
   dateOfBirth?: string
@@ -66,6 +71,8 @@ export interface UpdateStudentPayload {
   avatar?: string
   guardian?: string
   address?: string
+  className?: string
+  schoolName?: string
   status?: string
   gender?: string
   dateOfBirth?: string
@@ -83,6 +90,7 @@ export async function getStudentsFromApi(filters: StudentFilters = {}): Promise<
   if (filters.searchTerm) params.set('searchTerm', filters.searchTerm)
   if (filters.status)     params.set('status', filters.status)
   if (filters.email)      params.set('email', filters.email)
+  if (filters.className)  params.set('className', filters.className)
   if (filters.page)       params.set('page', String(filters.page))
   if (filters.limit)      params.set('limit', String(filters.limit))
 

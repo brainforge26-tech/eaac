@@ -14,6 +14,8 @@ const createStudentInDb = async (payload: ICreateStudent) => {
     phone,
     guardian,
     address,
+    className,
+    schoolName,
     status,
     gender,
     dateOfBirth,
@@ -47,6 +49,8 @@ const createStudentInDb = async (payload: ICreateStudent) => {
         userId: user.id,
         guardian: guardian ?? null,
         address: address ?? null,
+        className: className ?? null,
+        schoolName: schoolName ?? null,
         status: status ?? 'active',
       },
     });
@@ -97,12 +101,18 @@ const getAllStudentsFromDb = async (
         { user: { email: { contains: filters.searchTerm, mode: 'insensitive' } } },
         { guardian: { contains: filters.searchTerm, mode: 'insensitive' } },
         { address: { contains: filters.searchTerm, mode: 'insensitive' } },
+        { className: { contains: filters.searchTerm, mode: 'insensitive' } },
+        { schoolName: { contains: filters.searchTerm, mode: 'insensitive' } },
       ],
     });
   }
 
   if (filters.status) {
     andConditions.push({ status: filters.status });
+  }
+
+  if (filters.className) {
+    andConditions.push({ className: filters.className });
   }
 
   if (filters.email) {
@@ -135,10 +145,9 @@ const getAllStudentsFromDb = async (
     prisma.student.count({ where }),
   ]);
 
-  // Map to format aligned with frontend expectations if needed
   const mappedData = result.map((item:any) => {
     return {
-      id: item.userId, // frontend uses User ID for student management
+      id: item.userId,
       studentProfileId: item.id,
       name: item.user.name,
       email: item.user.email,
@@ -149,6 +158,8 @@ const getAllStudentsFromDb = async (
       updatedAt: item.user.updatedAt,
       guardian: item.guardian,
       address: item.address,
+      className: item.className,
+      schoolName: item.schoolName,
       status: item.status,
       profile: item.user.profile,
     };
@@ -158,7 +169,6 @@ const getAllStudentsFromDb = async (
 };
 
 const getSingleStudentFromDb = async (id: string) => {
-  // id could be Student ID or User ID. Let's find by either.
   const student = await prisma.student.findFirst({
     where: {
       OR: [
@@ -198,13 +208,14 @@ const getSingleStudentFromDb = async (id: string) => {
     updatedAt: student.user.updatedAt,
     guardian: student.guardian,
     address: student.address,
+    className: student.className,
+    schoolName: student.schoolName,
     status: student.status,
     profile: student.user.profile,
   };
 };
 
 const updateStudentInDb = async (id: string, payload: IUpdateStudent) => {
-  // Find the student by either student ID or user ID
   const student = await prisma.student.findFirst({
     where: {
       OR: [
@@ -224,6 +235,8 @@ const updateStudentInDb = async (id: string, payload: IUpdateStudent) => {
     phone,
     guardian,
     address,
+    className,
+    schoolName,
     status,
     gender,
     dateOfBirth,
@@ -247,12 +260,14 @@ const updateStudentInDb = async (id: string, payload: IUpdateStudent) => {
     }
 
     // 2. Update Student fields
-    if (guardian !== undefined || address !== undefined || status !== undefined) {
+    if (guardian !== undefined || address !== undefined || status !== undefined || className !== undefined || schoolName !== undefined) {
       await tx.student.update({
         where: { id: student.id },
         data: {
           ...(guardian !== undefined && { guardian }),
           ...(address !== undefined && { address }),
+          ...(className !== undefined && { className }),
+          ...(schoolName !== undefined && { schoolName }),
           ...(status !== undefined && { status }),
         },
       });
@@ -287,7 +302,6 @@ const updateStudentInDb = async (id: string, payload: IUpdateStudent) => {
       });
     }
 
-    // Return the fresh data
     const updatedUser = await tx.user.findUniqueOrThrow({
       where: { id: student.userId },
       include: { profile: true },
@@ -309,6 +323,8 @@ const updateStudentInDb = async (id: string, payload: IUpdateStudent) => {
       updatedAt: updatedUser.updatedAt,
       guardian: updatedStudent.guardian,
       address: updatedStudent.address,
+      className: updatedStudent.className,
+      schoolName: updatedStudent.schoolName,
       status: updatedStudent.status,
       profile: updatedUser.profile,
     };
@@ -331,7 +347,6 @@ const deleteStudentFromDb = async (id: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, 'Student not found');
   }
 
-  // Delete User, which cascades to Student and Profile tables
   const result = await prisma.user.delete({
     where: { id: student.userId },
   });

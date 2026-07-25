@@ -13,6 +13,8 @@ export interface IRegisterPayload {
   password: string;
   avatar?: string | null;
   phone?: string | null;
+  className?: string | null;
+  schoolName?: string | null;
 }
 
 export interface ILoginPayload {
@@ -22,7 +24,7 @@ export interface ILoginPayload {
 
 // ─── Public register — always creates a STUDENT ───────────────────────────────
 const authRegisterInToDB = async (payload: IRegisterPayload) => {
-  const { name, email, password, avatar, phone } = payload;
+  const { name, email, password, avatar, phone, className, schoolName } = payload;
 
   // Check if user already exists
   const isExistUser = await prisma.user.findFirst({ where: { email } });
@@ -62,6 +64,8 @@ const authRegisterInToDB = async (payload: IRegisterPayload) => {
         userId: registeredUser.id,
         guardian: null,
         address: null,
+        className: className ?? null,
+        schoolName: schoolName ?? null,
         status: 'active',
       },
     });

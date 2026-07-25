@@ -31,6 +31,8 @@ const studentSchema = z.object({
   phone: z.string().trim().min(8, 'Phone number is required.'),
   guardian: z.string().trim().min(2, 'Guardian name is required.'),
   address: z.string().trim().min(4, 'Address is required.'),
+  className: z.string().trim().optional(),
+  schoolName: z.string().trim().optional(),
   status: z.enum(['active', 'inactive']),
 })
 
@@ -56,6 +58,8 @@ export function StudentRegistrationForm() {
       phone: '',
       guardian: '',
       address: '',
+      className: '',
+      schoolName: '',
       status: 'active',
     },
   })
@@ -77,6 +81,8 @@ export function StudentRegistrationForm() {
         phone: values.phone,
         guardian: values.guardian,
         address: values.address,
+        className: values.className,
+        schoolName: values.schoolName,
         status: values.status,
         avatar: avatarUrl,
       })
@@ -150,6 +156,17 @@ export function StudentRegistrationForm() {
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <Label htmlFor="student-class">Class <span className="text-muted-foreground text-xs">(e.g. Class 10, HSC 1st Year)</span></Label>
+          <Input id="student-class" placeholder="e.g. Class 10 / HSC 2nd Year" {...register('className')} disabled={isBusy} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="student-school">School / College Name <span className="text-muted-foreground text-xs">(optional)</span></Label>
+          <Input id="student-school" placeholder="e.g. Dhaka Residential Model College" {...register('schoolName')} disabled={isBusy} />
         </div>
       </div>
 

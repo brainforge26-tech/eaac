@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams, notFound } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { getCourses } from '@/serverdata/courses'
 import { getTeachers } from '@/serverdata/teachers'
@@ -22,12 +22,9 @@ import {
   UsersIcon,
   CalendarIcon,
   CheckCircle2Icon,
+  Sparkles,
+  BookOpen,
 } from 'lucide-react'
-
-function stripHtml(html: string) {
-  if (!html) return ''
-  return html.replace(/<[^>]*>?/gm, '')
-}
 
 export default function CourseDetailPage() {
   const params = useParams()
@@ -63,17 +60,17 @@ export default function CourseDetailPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <div className="w-[90%] max-w-[1440px] mx-auto px-4 py-16 md:px-6">
         <div className="space-y-6">
           <div className="h-8 w-48 animate-pulse rounded bg-muted" />
           <div className="h-12 w-3/4 animate-pulse rounded bg-muted" />
           <div className="h-4 w-full animate-pulse rounded bg-muted" />
-          <div className="grid gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2 space-y-6">
-              <div className="h-48 animate-pulse rounded-2xl bg-muted" />
-              <div className="h-48 animate-pulse rounded-2xl bg-muted" />
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="h-48 animate-pulse rounded-3xl bg-muted" />
+              <div className="h-48 animate-pulse rounded-3xl bg-muted" />
             </div>
-            <div className="h-72 animate-pulse rounded-2xl bg-muted" />
+            <div className="lg:col-span-5 h-72 animate-pulse rounded-3xl bg-muted" />
           </div>
         </div>
       </div>
@@ -91,117 +88,170 @@ export default function CourseDetailPage() {
   ]
 
   return (
-    <>
-      <section className="border-b border-border bg-secondary/50">
-        <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
+    <div className="min-h-screen bg-background">
+      {/* ── Header Banner ── */}
+      <section className="border-b border-border/60 bg-gradient-to-r from-primary/10 via-background to-secondary/30">
+        <div className="w-[90%] max-w-[1440px] mx-auto px-4 py-12 md:px-6 md:py-16">
           <div className="flex flex-col gap-4">
-            <Badge variant="secondary" className="w-fit">{course.category}</Badge>
-            <div className="flex items-start gap-4">
-              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Icon className="size-7" />
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="w-fit text-sm font-semibold px-3 py-1">{course.category}</Badge>
+              <Badge variant="outline" className="w-fit border-primary/30 text-primary font-medium text-xs">
+                {course.level} Level
+              </Badge>
+            </div>
+
+            <div className="flex items-start gap-5">
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-sm">
+                <Icon className="size-8" />
               </div>
-              <div className="flex flex-col gap-2">
-                <h1 className="font-display text-3xl font-bold text-balance text-foreground md:text-4xl">
+              <div className="flex flex-col gap-3">
+                <h1 className="font-display text-3xl font-bold text-balance text-foreground md:text-5xl">
                   {course.title}
                 </h1>
+                <div>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById('curriculum-section')
+                      if (el) el.scrollIntoView({ behavior: 'smooth' })
+                    }}
+                    variant="outline"
+                    className="rounded-full border-primary/40 bg-primary/10 text-primary font-bold hover:bg-primary hover:text-white transition-all shadow-xs gap-2 px-5 py-2 text-sm"
+                  >
+                    <BookOpen className="size-4" />
+                    <span>Show Curriculum & Materials ↓</span>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="py-12 md:py-16">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 md:px-6 lg:grid-cols-3">
-          <div className="flex flex-col gap-8 lg:col-span-2">
-            <Card>
-              <CardHeader><CardTitle>Course Overview</CardTitle></CardHeader>
-              <CardContent>
-                <div
-                  className="prose max-w-none dark:prose-invert text-foreground leading-relaxed [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-2 [&_li]:my-1 [&_a]:text-primary [&_a]:underline [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:my-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:my-2.5 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:my-2"
-                  dangerouslySetInnerHTML={{ __html: course.description }}
-                />
-              </CardContent>
-            </Card>
+      {/* ── Top Section: 90% Container (Course Overview & Sticky Fee Card) ── */}
+      <section className="py-10 md:py-14">
+        <div className="w-[90%] max-w-[1440px] mx-auto px-4 md:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* ── Left Side (7 Cols): Course Overview, What You Learn, Instructor ── */}
+            <div className="lg:col-span-7 flex flex-col gap-8">
+              {/* Course Overview Card */}
+              <Card className="rounded-3xl border-border/80 shadow-xs overflow-hidden">
+                <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
+                  <CardTitle className="text-xl font-bold flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-primary" />
+                    <span>Course Overview</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <div
+                    className="prose max-w-none dark:prose-invert text-foreground leading-relaxed [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-2 [&_li]:my-1 [&_a]:text-primary [&_a]:underline [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:my-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:my-2.5 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:my-2"
+                    dangerouslySetInnerHTML={{ __html: course.description }}
+                  />
+                </CardContent>
+              </Card>
 
-            <Card>
-              <CardHeader><CardTitle>What You Will Learn</CardTitle></CardHeader>
-              <CardContent>
-                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {syllabus.map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-accent" />
-                      <span className="text-sm text-foreground">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+              {/* What You Will Learn Card */}
+              <Card className="rounded-3xl border-border/80 shadow-xs">
+                <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
+                  <CardTitle className="text-xl font-bold flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-amber-500" />
+                    <span>What You Will Learn</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {syllabus.map((item) => (
+                      <li key={item} className="flex items-start gap-3 p-3 rounded-2xl bg-muted/20 border border-border/40">
+                        <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+                        <span className="text-sm font-medium text-foreground">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
 
-            {/* ── Public Course Curriculum & Preview System ── */}
-            <PublicCourseCurriculum course={course} instructor={instructor} />
+              {/* Instructor Card */}
+              {instructor && (
+                <Card className="rounded-3xl border-border/80 shadow-xs">
+                  <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
+                    <CardTitle className="text-xl font-bold">Your Mentor & Instructor</CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-6 flex items-center gap-5">
+                    <Avatar className="size-20 border-2 border-primary/20 shadow-sm">
+                      <AvatarImage src={instructor.user?.avatar ?? '/placeholder.svg'} alt={instructor.user?.name ?? ''} />
+                      <AvatarFallback className="text-xl font-bold">{instructor.user?.name ? instructor.user.name.charAt(0) : 'T'}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col gap-1">
+                      <span className="font-display text-lg font-bold text-foreground">{instructor.user?.name}</span>
+                      <span className="text-sm font-semibold text-primary">{instructor.subject}</span>
+                      <span className="text-xs text-muted-foreground">{instructor.experienceYears} years of teaching experience</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
 
-            {instructor && (
-              <Card>
-                <CardHeader><CardTitle>Your Instructor</CardTitle></CardHeader>
-                <CardContent className="flex items-center gap-4">
-                  <Avatar className="size-16">
-                    <AvatarImage src={instructor.user?.avatar ?? '/placeholder.svg'} alt={instructor.user?.name ?? ''} />
-                    <AvatarFallback>{(instructor.user?.name ?? 'T').charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex flex-col gap-1">
-                    <span className="font-display font-semibold text-foreground">{instructor.user?.name}</span>
-                    <span className="text-sm text-primary">{instructor.subject}</span>
-                    <span className="text-sm text-muted-foreground">{instructor.experienceYears} years of experience</span>
+            {/* ── Right Side (5 Cols): Course Fee Card ── */}
+            <div className="lg:col-span-5">
+              <Card className="rounded-3xl border-2 border-primary/30 shadow-md bg-card lg:sticky lg:top-24 overflow-hidden">
+                <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-6 border-b border-border/60">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Course Fee</span>
+                  <div className="font-display text-4xl font-extrabold text-primary mt-1">
+                    {formatCurrency(course.price)}
+                  </div>
+                </div>
+
+                <CardContent className="flex flex-col gap-6 p-6">
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-center justify-between p-3 rounded-2xl bg-muted/30 border border-border/50">
+                      <div className="flex items-center gap-3 text-sm">
+                        <ClockIcon className="size-4 text-primary" />
+                        <span className="text-muted-foreground font-medium">Duration</span>
+                      </div>
+                      <span className="font-bold text-foreground text-sm">{course.duration}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 rounded-2xl bg-muted/30 border border-border/50">
+                      <div className="flex items-center gap-3 text-sm">
+                        <UsersIcon className="size-4 text-primary" />
+                        <span className="text-muted-foreground font-medium">Batch Capacity</span>
+                      </div>
+                      <span className="font-bold text-foreground text-sm">{course.seats} Students</span>
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 rounded-2xl bg-muted/30 border border-border/50">
+                      <div className="flex items-center gap-3 text-sm">
+                        <CalendarIcon className="size-4 text-primary" />
+                        <span className="text-muted-foreground font-medium">Skill Level</span>
+                      </div>
+                      <span className="font-bold text-foreground text-sm">{course.level}</span>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="flex flex-col gap-3">
+                    <EnrollButton course={course} />
+                    <Button render={<Link href="/contact" />} variant="outline" className="w-full rounded-2xl font-semibold">
+                      Ask a Question / Direct Inquiry
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
-            )}
+            </div>
           </div>
 
-          <div className="lg:col-span-1">
-            <Card className="lg:sticky lg:top-24">
-              <CardContent className="flex flex-col gap-5 p-6">
-                <div className="flex flex-col gap-1">
-                  <span className="text-sm text-muted-foreground">Course Fee</span>
-                  <span className="font-display text-3xl font-bold text-foreground">
-                    {formatCurrency(course.price)}
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3 text-sm">
-                    <ClockIcon className="size-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">Duration:</span>
-                    <span className="ml-auto font-medium text-foreground">{course.duration}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    <UsersIcon className="size-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">Batch Size:</span>
-                    <span className="ml-auto font-medium text-foreground">{course.seats} students</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    <CalendarIcon className="size-4 text-muted-foreground" />
-                    <span className="text-muted-foreground">Level:</span>
-                    <span className="ml-auto font-medium text-foreground">{course.level}</span>
-                  </div>
-                </div>
-                <Separator />
-                <EnrollButton course={course} />
-                <Button render={<Link href="/contact" />} variant="outline" className="w-full">
-                  Ask a Question
-                </Button>
-              </CardContent>
-            </Card>
+          {/* ── Course Curriculum Section (Placed right below Fee Card & Overview across 90% Container) ── */}
+          <div id="curriculum-section" className="mt-14 scroll-mt-24">
+            <PublicCourseCurriculum course={course} instructor={instructor} />
+          </div>
+
+          {/* ── Course Reviews Section ── */}
+          <div className="mt-14 pb-16">
+            <CourseReviewSection courseId={course.id} />
           </div>
         </div>
       </section>
-
-      {/* ── Course Reviews ── */}
-      <section className="pb-16">
-        <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <CourseReviewSection courseId={course.id} />
-        </div>
-      </section>
-    </>
+    </div>
   )
 }

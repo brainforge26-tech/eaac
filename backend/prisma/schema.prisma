@@ -163,14 +163,16 @@ model PhotoGallery {
 }
 
 model Student {
-  id        String   @id @default(uuid())
-  userId    String   @unique
-  guardian  String?
-  address   String?
-  status    String?  @default("active")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  guardian   String?
+  address    String?
+  className  String?
+  schoolName String?
+  status     String?  @default("active")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Admin {

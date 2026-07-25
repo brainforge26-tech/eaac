@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Plus, Users, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Plus, Users, Pencil, Trash2, Filter } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -39,6 +39,8 @@ const editSchema = z.object({
   phone: z.string().trim().optional(),
   guardian: z.string().trim().optional(),
   address: z.string().trim().optional(),
+  className: z.string().trim().optional(),
+  schoolName: z.string().trim().optional(),
   status: z.enum(['active', 'inactive']),
 })
 
@@ -52,6 +54,9 @@ export default function AdminStudentsPage() {
   const [editTarget, setEditTarget] = useState<ServerStudent | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  // Filter state for Class
+  const [selectedClass, setSelectedClass] = useState<string>('ALL')
+
   const {
     register,
     handleSubmit,
@@ -63,8 +68,8 @@ export default function AdminStudentsPage() {
   const fetchData = () => {
     setLoading(true)
     Promise.all([
-      getStudentsFromApi({ limit: 200 }),
-      getEnrollments({ limit: 200 }),
+      getStudentsFromApi({ limit: 500 }),
+      getEnrollments({ limit: 500 }),
     ])
       .then(([studentsRes, enrollmentsRes]) => {
         setStudents(studentsRes.data)
@@ -83,6 +88,15 @@ export default function AdminStudentsPage() {
   const approvedCount = (userId: string) =>
     enrollments.filter((e) => e.userId === userId && e.enrollmentStatus === 'approved').length
 
+  const availableClasses = Array.from(
+    new Set(students.map((s) => s.className).filter(Boolean) as string[])
+  ).sort()
+
+  const filteredStudents =
+    selectedClass === 'ALL'
+      ? students
+      : students.filter((s) => s.className === selectedClass)
+
   // ── Open edit dialog ───────────────────────────────────────────────────────
   function openEdit(student: ServerStudent) {
     setEditTarget(student)
@@ -91,6 +105,8 @@ export default function AdminStudentsPage() {
       phone: student.phone ?? '',
       guardian: student.guardian ?? '',
       address: student.address ?? '',
+      className: student.className ?? '',
+      schoolName: student.schoolName ?? '',
       status: (student.status as 'active' | 'inactive') ?? 'active',
     })
   }
@@ -104,6 +120,8 @@ export default function AdminStudentsPage() {
         phone: values.phone || undefined,
         guardian: values.guardian || undefined,
         address: values.address || undefined,
+        className: values.className || undefined,
+        schoolName: values.schoolName || undefined,
         status: values.status,
       })
       toast.success('Student updated successfully')
@@ -144,7 +162,7 @@ export default function AdminStudentsPage() {
             </div>
             <h1 className="font-display text-3xl font-semibold text-foreground">Students</h1>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              All registered students with their enrollment summary.
+              All registered students, class details, school info, and enrollment summaries.
             </p>
           </div>
           <Button render={<Link href="/dashboard/admin" />} variant="outline">
@@ -154,12 +172,32 @@ export default function AdminStudentsPage() {
       </div>
 
       <SectionCard
-        title={`Students (${students.length})`}
-        description="View and manage student profiles"
+        title={`Students (${filteredStudents.length})`}
+        description="View, filter by class, and manage student profiles"
         action={
-          <Button render={<Link href="/dashboard/admin/students/register" />}>
-            <Plus className="mr-2 h-4 w-4" />Register Student
-          </Button>
+          <div className="flex items-center gap-3">
+            {/* ── Class Filter Dropdown ── */}
+            <div className="flex items-center gap-2 rounded-xl border border-border/80 bg-background px-3 py-1 text-xs shadow-xs">
+              <Filter className="h-3.5 w-3.5 text-primary" />
+              <span className="font-semibold text-muted-foreground">Class:</span>
+              <select
+                value={selectedClass}
+                onChange={(e) => setSelectedClass(e.target.value)}
+                className="bg-transparent font-bold text-foreground outline-none cursor-pointer"
+              >
+                <option value="ALL">All Classes ({students.length})</option>
+                {availableClasses.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls} ({students.filter((s) => s.className === cls).length})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Button render={<Link href="/dashboard/admin/students/register" />}>
+              <Plus className="mr-2 h-4 w-4" />Register Student
+            </Button>
+          </div>
         }
       >
         {loading && (
@@ -170,10 +208,10 @@ export default function AdminStudentsPage() {
           </div>
         )}
         {!loading && error && <p className="text-sm text-destructive">{error}</p>}
-        {!loading && !error && students.length === 0 && (
-          <p className="text-sm text-muted-foreground">No students found.</p>
+        {!loading && !error && filteredStudents.length === 0 && (
+          <p className="text-sm text-muted-foreground">No students found for class filter "{selectedClass}".</p>
         )}
-        {!loading && !error && students.length > 0 && (
+        {!loading && !error && filteredStudents.length > 0 && (
           <DataTable
             columns={[
               {
@@ -188,6 +226,15 @@ export default function AdminStudentsPage() {
                       <p className="font-medium text-foreground">{row.name}</p>
                       <p className="text-xs text-muted-foreground">{row.email}</p>
                     </div>
+                  </div>
+                ),
+              },
+              {
+                header: 'Class & School',
+                accessor: (row) => (
+                  <div className="flex flex-col text-xs">
+                    <span className="font-semibold text-foreground">{row.className ?? '—'}</span>
+                    <span className="text-muted-foreground">{row.schoolName ?? '—'}</span>
                   </div>
                 ),
               },
@@ -244,7 +291,7 @@ export default function AdminStudentsPage() {
                 ),
               },
             ]}
-            data={students}
+            data={filteredStudents}
           />
         )}
       </SectionCard>
@@ -266,6 +313,16 @@ export default function AdminStudentsPage() {
             <div className="grid gap-2">
               <Label htmlFor="s-phone">Phone</Label>
               <Input id="s-phone" placeholder="01XXXXXXXXX" {...register('phone')} />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="s-class">Class Name</Label>
+              <Input id="s-class" placeholder="e.g. Class 10 / HSC 1st Year" {...register('className')} />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="s-school">School / College Name</Label>
+              <Input id="s-school" placeholder="e.g. Dhaka Residential Model College" {...register('schoolName')} />
             </div>
 
             <div className="grid gap-2">

@@ -17,6 +17,8 @@ import {
   BadgeCheck,
   Upload,
   X,
+  GraduationCap,
+  School,
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -36,6 +38,8 @@ const registerSchema = z
     name: z.string().min(2, 'Name is required'),
     email: z.string().min(1, 'Email is required').email('Enter a valid email'),
     phone: z.string().optional(),
+    className: z.string().optional(),
+    schoolName: z.string().optional(),
     password: z
       .string()
       .min(4, 'Password must be at least 4 characters'),
@@ -95,16 +99,20 @@ export function RegisterPage() {
 
   async function onSubmit(values: RegisterFormValues) {
     try {
-      // confirmPassword is client-side only — don't send it to the API
       const { confirmPassword, ...payload } = values
 
-      // Create FormData for file upload
       const formData = new FormData()
       formData.append('name', payload.name)
       formData.append('email', payload.email)
       formData.append('password', payload.password)
       if (payload.phone) {
         formData.append('phone', payload.phone)
+      }
+      if (payload.className) {
+        formData.append('className', payload.className)
+      }
+      if (payload.schoolName) {
+        formData.append('schoolName', payload.schoolName)
       }
       if (avatarFile) {
         formData.append('avatar', avatarFile)
@@ -240,6 +248,24 @@ export function RegisterPage() {
                   <div className="relative">
                     <Phone className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input id="phone" className="h-10 pl-9" placeholder="+880 17..." {...register('phone')} />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="className">Class <span className="text-muted-foreground text-xs">(optional)</span></Label>
+                    <div className="relative">
+                      <GraduationCap className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input id="className" className="h-10 pl-9" placeholder="e.g. Class 10 / HSC" {...register('className')} />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="schoolName">School / College <span className="text-muted-foreground text-xs">(optional)</span></Label>
+                    <div className="relative">
+                      <School className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input id="schoolName" className="h-10 pl-9" placeholder="e.g. DRMC / Notre Dame" {...register('schoolName')} />
+                    </div>
                   </div>
                 </div>
 

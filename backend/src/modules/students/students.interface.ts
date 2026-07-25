@@ -6,6 +6,8 @@ export interface ICreateStudent {
   avatar?: string | null;
   guardian?: string | null;
   address?: string | null;
+  className?: string | null;
+  schoolName?: string | null;
   status?: string | null;
   gender?: string | null;
   dateOfBirth?: string | null;
@@ -21,6 +23,8 @@ export interface IUpdateStudent {
   avatar?: string | null;
   guardian?: string | null;
   address?: string | null;
+  className?: string | null;
+  schoolName?: string | null;
   status?: string | null;
   gender?: string | null;
   dateOfBirth?: string | null;
@@ -34,4 +38,5 @@ export interface IStudentFilters {
   searchTerm?: string;
   email?: string;
   status?: string;
+  className?: string;
 }
