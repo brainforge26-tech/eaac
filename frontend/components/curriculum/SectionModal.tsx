@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FolderPlus, Layers } from 'lucide-react'
 
 interface SectionModalProps {
   isOpen: boolean
@@ -42,27 +43,46 @@ export function SectionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{initialTitle ? 'Rename Section' : 'Create New Section'}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+      <DialogContent className="sm:max-w-xl p-0 rounded-3xl overflow-hidden border-border/80 shadow-2xl bg-background">
+        {/* Header Banner */}
+        <div className="border-b border-border/60 bg-gradient-to-r from-primary/10 via-primary/5 to-background px-6 py-5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <Layers className="size-5" />
+            </div>
+            <div>
+              <DialogTitle className="text-xl font-bold text-foreground">
+                {initialTitle ? 'Rename Section' : 'Create New Curriculum Section'}
+              </DialogTitle>
+              <p className="text-xs text-muted-foreground">
+                Organize your course syllabus into clear, structured modules.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="section-title">Section Title</Label>
+            <Label htmlFor="section-title" className="font-semibold text-foreground">
+              Section Title *
+            </Label>
             <Input
               id="section-title"
-              placeholder="e.g. Module 1: Introduction to Fundamentals"
+              placeholder="e.g. Module 1: Core Fundamentals & Setup"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               disabled={loading}
+              className="h-11 rounded-xl text-base font-medium"
               autoFocus
+              required
             />
           </div>
-          <DialogFooter className="mt-6 gap-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
+
+          <DialogFooter className="gap-3 pt-4 border-t border-border/60">
+            <Button type="button" variant="outline" onClick={onClose} disabled={loading} className="rounded-xl px-5">
               Cancel
             </Button>
-            <Button type="submit" disabled={loading || !title.trim()}>
+            <Button type="submit" disabled={loading || !title.trim()} className="rounded-xl px-6 font-bold shadow-md">
               {loading ? 'Saving...' : initialTitle ? 'Update Section' : 'Create Section'}
             </Button>
           </DialogFooter>

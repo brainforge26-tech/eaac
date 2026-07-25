@@ -11,12 +11,21 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { ServerLesson } from '@/serverdata/sections'
-import { FileText, Video, Upload, CheckCircle2, AlertCircle, Eye } from 'lucide-react'
+import {
+  FileText,
+  Video,
+  Upload,
+  CheckCircle2,
+  AlertCircle,
+  Eye,
+  Sparkles,
+  BookOpen,
+  X,
+} from 'lucide-react'
 
 function YoutubeIcon({ className = "w-4 h-4 text-red-500" }: { className?: string }) {
   return (
@@ -58,7 +67,7 @@ export function LessonModal({
   const [isPreview, setIsPreview] = useState(false)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
-  // Upload progress simulation state for visual progress feedback
+  // Upload progress simulation state
   const [uploadProgress, setUploadProgress] = useState(0)
   const [isUploading, setIsUploading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -70,7 +79,7 @@ export function LessonModal({
       setLessonType(lessonToEdit.lessonType)
       setVideoSource(lessonToEdit.videoSource ?? 'UPLOAD')
       setYoutubeUrl(lessonToEdit.youtubeUrl ?? '')
-      setDuration(lessonToEdit.duration ? Math.round(lessonToEdit.duration / 60) : 0) // convert seconds to mins for display
+      setDuration(lessonToEdit.duration ? Math.round(lessonToEdit.duration / 60) : 0)
       setIsPreview(lessonToEdit.isPreview ?? false)
       setSelectedFile(null)
     } else {
@@ -127,7 +136,7 @@ export function LessonModal({
         return
       }
       if (lessonType === 'VIDEO' && videoSource === 'UPLOAD' && !selectedFile) {
-        setErrorMessage('Please select a Video file to upload to Cloudinary')
+        setErrorMessage('Please select a Video file to upload')
         return
       }
     }
@@ -146,7 +155,7 @@ export function LessonModal({
       formData.append('youtubeUrl', youtubeUrl.trim())
     }
     if (duration > 0) {
-      formData.append('duration', String(duration * 60)) // store seconds in DB
+      formData.append('duration', String(duration * 60))
     }
     formData.append('isPreview', String(isPreview))
 
@@ -173,266 +182,282 @@ export function LessonModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold">
-            {lessonToEdit ? 'Edit Lesson' : 'Add New Lesson'}
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-4xl lg:max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto p-0 rounded-3xl overflow-hidden border-border/80 shadow-2xl bg-background">
+        {/* ── Header Banner ── */}
+        <div className="border-b border-border/60 bg-gradient-to-r from-primary/10 via-primary/5 to-background px-6 py-5 flex items-center justify-between">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Curriculum Lesson Builder</span>
+            </div>
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              {lessonToEdit ? 'Edit Lesson' : 'Add New Lesson'}
+            </h2>
+          </div>
+        </div>
 
         {errorMessage && (
-          <div className="flex items-center gap-2 p-3 text-sm rounded-lg bg-destructive/10 text-destructive border border-destructive/20">
+          <div className="mx-6 mt-4 flex items-center gap-2 p-3.5 text-sm rounded-xl bg-destructive/10 text-destructive border border-destructive/20 font-medium">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5 py-2">
-          {/* Lesson Title */}
-          <div className="space-y-2">
-            <Label htmlFor="lesson-title">Lesson Title *</Label>
-            <Input
-              id="lesson-title"
-              placeholder="e.g. Introduction to React Hooks"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              disabled={loading || isUploading}
-              required
-            />
-          </div>
-
-          {/* Description */}
-          <div className="space-y-2">
-            <Label>Description & Notes (Rich Text)</Label>
-            <RichTextEditor
-              value={description}
-              onChange={setDescription}
-              placeholder="Brief summary, lecture notes, links, or instructions..."
-              minHeight="120px"
-            />
-          </div>
-
-          {/* Lesson Type Selector */}
-          <div className="space-y-2">
-            <Label>Lesson Type</Label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setLessonType('PDF')}
-                disabled={loading || isUploading || Boolean(lessonToEdit)}
-                className={`flex items-center justify-center gap-2 p-3 rounded-xl border transition-all text-sm font-medium ${
-                  lessonType === 'PDF'
-                    ? 'border-primary bg-primary/10 text-primary font-semibold shadow-sm'
-                    : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                }`}
-              >
-                <FileText className="w-4 h-4" />
-                <span>PDF Document</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLessonType('VIDEO')}
-                disabled={loading || isUploading || Boolean(lessonToEdit)}
-                className={`flex items-center justify-center gap-2 p-3 rounded-xl border transition-all text-sm font-medium ${
-                  lessonType === 'VIDEO'
-                    ? 'border-primary bg-primary/10 text-primary font-semibold shadow-sm'
-                    : 'border-border bg-card hover:bg-muted text-muted-foreground'
-                }`}
-              >
-                <Video className="w-4 h-4" />
-                <span>Video Lesson</span>
-              </button>
-            </div>
-          </div>
-
-          {/* PDF Upload Section */}
-          {lessonType === 'PDF' && (
-            <div className="space-y-3 p-4 rounded-xl border border-dashed border-border bg-muted/30">
-              <Label className="text-sm font-semibold flex items-center gap-2">
-                <FileText className="w-4 h-4 text-primary" />
-                <span>PDF File Upload</span>
-              </Label>
-              <Input
-                type="file"
-                accept=".pdf,application/pdf"
-                onChange={handleFileChange}
-                disabled={loading || isUploading}
-                className="cursor-pointer"
-              />
-              {selectedFile ? (
-                <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Selected: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
-                </div>
-              ) : lessonToEdit?.fileUrl ? (
-                <div className="text-xs text-muted-foreground">
-                  Current PDF:{' '}
-                  <a href={lessonToEdit.fileUrl} target="_blank" rel="noreferrer" className="underline text-primary">
-                    View Existing PDF
-                  </a>
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">Upload a PDF document (max 100MB).</p>
-              )}
-            </div>
-          )}
-
-          {/* Video Lesson Options */}
-          {lessonType === 'VIDEO' && (
-            <div className="space-y-4 p-4 rounded-xl border border-border bg-muted/20">
+        {/* ── Form Body with 2-Column Responsive Layout ── */}
+        <form onSubmit={handleSubmit} className="p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* ── Left Column: Title & Rich Text Editor ── */}
+            <div className="lg:col-span-7 space-y-5">
+              {/* Lesson Title */}
               <div className="space-y-2">
-                <Label>Video Storage Source</Label>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                    <input
-                      type="radio"
-                      name="videoSource"
-                      value="UPLOAD"
-                      checked={videoSource === 'UPLOAD'}
-                      onChange={() => setVideoSource('UPLOAD')}
-                      disabled={loading || isUploading || Boolean(lessonToEdit)}
-                      className="accent-primary"
-                    />
-                    <Upload className="w-4 h-4 text-primary" />
-                    <span>Upload Video (Cloudinary)</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                    <input
-                      type="radio"
-                      name="videoSource"
-                      value="YOUTUBE"
-                      checked={videoSource === 'YOUTUBE'}
-                      onChange={() => setVideoSource('YOUTUBE')}
-                      disabled={loading || isUploading || Boolean(lessonToEdit)}
-                      className="accent-red-500"
-                    />
-                    <YoutubeIcon className="w-4 h-4 text-red-500" />
-                    <span>YouTube Video Link</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Uploaded Video File Picker */}
-              {videoSource === 'UPLOAD' && (
-                <div className="space-y-3 pt-2">
-                  <Label htmlFor="video-file" className="text-sm font-semibold">
-                    Select Video File (.mp4, .webm, .mov)
-                  </Label>
-                  <Input
-                    id="video-file"
-                    type="file"
-                    accept="video/mp4,video/webm,video/quicktime,video/x-matroska"
-                    onChange={handleFileChange}
-                    disabled={loading || isUploading}
-                    className="cursor-pointer"
-                  />
-                  {selectedFile ? (
-                    <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>Ready to upload: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
-                    </div>
-                  ) : lessonToEdit?.fileUrl ? (
-                    <div className="space-y-2">
-                      <div className="text-xs text-muted-foreground flex items-center justify-between">
-                        <span>Current Uploaded Video</span>
-                        <Badge variant="outline">Cloudinary Hosted</Badge>
-                      </div>
-                      <video src={lessonToEdit.fileUrl} controls className="w-full max-h-48 rounded-lg bg-black" />
-                    </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">Video will be stored securely on Cloudinary CDN.</p>
-                  )}
-                </div>
-              )}
-
-              {/* YouTube Link Input */}
-              {videoSource === 'YOUTUBE' && (
-                <div className="space-y-3 pt-2">
-                  <Label htmlFor="yt-url" className="text-sm font-semibold flex items-center gap-2">
-                    <YoutubeIcon className="w-4 h-4 text-red-500" />
-                    <span>YouTube Video URL *</span>
-                  </Label>
-                  <Input
-                    id="yt-url"
-                    placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ or https://youtu.be/..."
-                    value={youtubeUrl}
-                    onChange={(e) => setYoutubeUrl(e.target.value)}
-                    disabled={loading || isUploading}
-                  />
-                  {!isYouTubeValid && (
-                    <p className="text-xs text-destructive">Invalid YouTube URL format. Example: https://www.youtube.com/watch?v=xyz</p>
-                  )}
-                  {youtubeId && (
-                    <div className="space-y-2 mt-2">
-                      <div className="text-xs text-muted-foreground">YouTube Video Preview:</div>
-                      <div className="aspect-video w-full overflow-hidden rounded-xl border bg-black">
-                        <iframe
-                          src={`https://www.youtube.com/embed/${youtubeId}`}
-                          className="w-full h-full"
-                          allowFullScreen
-                          title="YouTube preview"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Duration & IsPreview Controls */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="lesson-duration">Duration (Minutes)</Label>
-              <Input
-                id="lesson-duration"
-                type="number"
-                min={0}
-                placeholder="e.g. 15"
-                value={duration || ''}
-                onChange={(e) => setDuration(Number(e.target.value))}
-                disabled={loading || isUploading}
-              />
-            </div>
-
-            <div className="space-y-2 flex flex-col justify-end">
-              <label className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card cursor-pointer hover:bg-muted/50 transition-all">
-                <input
-                  type="checkbox"
-                  checked={isPreview}
-                  onChange={(e) => setIsPreview(e.target.checked)}
+                <Label htmlFor="lesson-title" className="font-semibold text-foreground">
+                  Lesson Title *
+                </Label>
+                <Input
+                  id="lesson-title"
+                  placeholder="e.g. Module 1: Introduction to React & Component Lifecycle"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
                   disabled={loading || isUploading}
-                  className="w-4 h-4 rounded accent-primary"
+                  className="h-11 rounded-xl text-base font-medium"
+                  required
                 />
-                <div className="text-sm">
-                  <div className="font-semibold flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Free Preview Lesson</span>
-                  </div>
-                  <div className="text-xs text-muted-foreground">Allow non-enrolled students to view this lesson</div>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Upload Progress Bar */}
-          {isUploading && (
-            <div className="space-y-2 p-3 rounded-xl bg-muted border border-border">
-              <div className="flex justify-between text-xs font-semibold text-primary">
-                <span>Uploading & Processing Material...</span>
-                <span>{uploadProgress}%</span>
               </div>
-              <Progress value={uploadProgress} className="h-2" />
-            </div>
-          )}
 
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t">
-            <Button type="button" variant="outline" onClick={onClose} disabled={loading || isUploading}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={loading || isUploading || !title.trim()}>
-              {isUploading ? 'Uploading...' : lessonToEdit ? 'Save Changes' : 'Create Lesson'}
-            </Button>
+              {/* Rich Text Editor */}
+              <div className="space-y-2">
+                <Label className="font-semibold text-foreground">
+                  Lesson Content, Notes & Syllabus (Rich Text)
+                </Label>
+                <RichTextEditor
+                  value={description}
+                  onChange={setDescription}
+                  placeholder="Provide lecture notes, resource links, prerequisites, bullet points, or instructions..."
+                  minHeight="260px"
+                />
+              </div>
+            </div>
+
+            {/* ── Right Column: Media Source, File Upload & Settings ── */}
+            <div className="lg:col-span-5 space-y-6 flex flex-col justify-between">
+              <div className="space-y-6">
+                {/* Lesson Type Buttons */}
+                <div className="space-y-2">
+                  <Label className="font-semibold text-foreground">Lesson Format</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setLessonType('PDF')}
+                      disabled={loading || isUploading || Boolean(lessonToEdit)}
+                      className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border transition-all text-sm font-semibold ${
+                        lessonType === 'PDF'
+                          ? 'border-primary bg-primary/10 text-primary shadow-xs ring-2 ring-primary/20'
+                          : 'border-border bg-card hover:bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      <FileText className="w-5 h-5 text-blue-500" />
+                      <span>PDF Document</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLessonType('VIDEO')}
+                      disabled={loading || isUploading || Boolean(lessonToEdit)}
+                      className={`flex items-center justify-center gap-2.5 p-3.5 rounded-xl border transition-all text-sm font-semibold ${
+                        lessonType === 'VIDEO'
+                          ? 'border-primary bg-primary/10 text-primary shadow-xs ring-2 ring-primary/20'
+                          : 'border-border bg-card hover:bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      <Video className="w-5 h-5 text-emerald-500" />
+                      <span>Video Lesson</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* PDF File Picker */}
+                {lessonType === 'PDF' && (
+                  <div className="space-y-3 p-5 rounded-2xl border border-dashed border-border bg-muted/20">
+                    <Label className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                      <FileText className="w-4 h-4 text-blue-500" />
+                      <span>Upload PDF Document</span>
+                    </Label>
+                    <Input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      onChange={handleFileChange}
+                      disabled={loading || isUploading}
+                      className="cursor-pointer bg-background"
+                    />
+                    {selectedFile ? (
+                      <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Selected: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
+                      </div>
+                    ) : lessonToEdit?.fileUrl ? (
+                      <div className="text-xs text-muted-foreground">
+                        Current PDF:{' '}
+                        <a href={lessonToEdit.fileUrl} target="_blank" rel="noreferrer" className="underline text-primary font-medium">
+                          View Existing PDF Document
+                        </a>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Max file size: 100MB.</p>
+                    )}
+                  </div>
+                )}
+
+                {/* Video Options */}
+                {lessonType === 'VIDEO' && (
+                  <div className="space-y-4 p-5 rounded-2xl border border-border bg-muted/20">
+                    <div className="space-y-2">
+                      <Label className="text-sm font-semibold text-foreground">Video Provider</Label>
+                      <div className="flex gap-4">
+                        <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
+                          <input
+                            type="radio"
+                            name="videoSource"
+                            value="UPLOAD"
+                            checked={videoSource === 'UPLOAD'}
+                            onChange={() => setVideoSource('UPLOAD')}
+                            disabled={loading || isUploading || Boolean(lessonToEdit)}
+                            className="accent-primary"
+                          />
+                          <Upload className="w-4 h-4 text-primary" />
+                          <span>Direct Video Upload</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
+                          <input
+                            type="radio"
+                            name="videoSource"
+                            value="YOUTUBE"
+                            checked={videoSource === 'YOUTUBE'}
+                            onChange={() => setVideoSource('YOUTUBE')}
+                            disabled={loading || isUploading || Boolean(lessonToEdit)}
+                            className="accent-red-500"
+                          />
+                          <YoutubeIcon className="w-4 h-4 text-red-500" />
+                          <span>YouTube Link</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Upload Video File */}
+                    {videoSource === 'UPLOAD' && (
+                      <div className="space-y-3 pt-2">
+                        <Label htmlFor="video-file" className="text-xs font-semibold text-muted-foreground">
+                          Select Video (.mp4, .webm, .mov)
+                        </Label>
+                        <Input
+                          id="video-file"
+                          type="file"
+                          accept="video/mp4,video/webm,video/quicktime,video/x-matroska"
+                          onChange={handleFileChange}
+                          disabled={loading || isUploading}
+                          className="cursor-pointer bg-background"
+                        />
+                        {selectedFile ? (
+                          <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>Ready: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
+                          </div>
+                        ) : lessonToEdit?.fileUrl ? (
+                          <div className="space-y-2">
+                            <video src={lessonToEdit.fileUrl} controls className="w-full max-h-40 rounded-xl bg-black" />
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
+
+                    {/* YouTube URL */}
+                    {videoSource === 'YOUTUBE' && (
+                      <div className="space-y-3 pt-2">
+                        <Label htmlFor="yt-url" className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                          <YoutubeIcon className="w-4 h-4 text-red-500" />
+                          <span>YouTube URL *</span>
+                        </Label>
+                        <Input
+                          id="yt-url"
+                          placeholder="https://www.youtube.com/watch?v=..."
+                          value={youtubeUrl}
+                          onChange={(e) => setYoutubeUrl(e.target.value)}
+                          disabled={loading || isUploading}
+                          className="bg-background"
+                        />
+                        {youtubeId && (
+                          <div className="aspect-video w-full overflow-hidden rounded-xl border bg-black shadow-xs">
+                            <iframe
+                              src={`https://www.youtube.com/embed/${youtubeId}`}
+                              className="w-full h-full"
+                              allowFullScreen
+                              title="YouTube preview"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Duration & Free Preview Toggle Card */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="lesson-duration" className="font-semibold text-foreground">
+                      Duration (Minutes)
+                    </Label>
+                    <Input
+                      id="lesson-duration"
+                      type="number"
+                      min={0}
+                      placeholder="15"
+                      value={duration || ''}
+                      onChange={(e) => setDuration(Number(e.target.value))}
+                      disabled={loading || isUploading}
+                      className="h-11 rounded-xl font-medium"
+                    />
+                  </div>
+
+                  <div className="space-y-2 flex flex-col justify-end">
+                    <label className="flex items-center gap-3 p-3 rounded-xl border border-border/80 bg-card cursor-pointer hover:bg-muted/50 transition-all">
+                      <input
+                        type="checkbox"
+                        checked={isPreview}
+                        onChange={(e) => setIsPreview(e.target.checked)}
+                        disabled={loading || isUploading}
+                        className="w-4 h-4 rounded accent-primary cursor-pointer"
+                      />
+                      <div className="text-xs">
+                        <div className="font-bold text-foreground flex items-center gap-1">
+                          <Eye className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>🔓 Free Preview</span>
+                        </div>
+                        <div className="text-muted-foreground text-[11px]">Allow guests to preview</div>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                {/* Upload Progress Bar */}
+                {isUploading && (
+                  <div className="space-y-2 p-4 rounded-xl bg-muted border border-border">
+                    <div className="flex justify-between text-xs font-semibold text-primary">
+                      <span>Uploading & Processing Material...</span>
+                      <span>{uploadProgress}%</span>
+                    </div>
+                    <Progress value={uploadProgress} className="h-2" />
+                  </div>
+                )}
+              </div>
+
+              {/* ── Action Buttons Footer ── */}
+              <div className="flex items-center justify-end gap-3 pt-6 border-t border-border/60">
+                <Button type="button" variant="outline" onClick={onClose} disabled={loading || isUploading} className="rounded-xl px-5">
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={loading || isUploading || !title.trim()} className="rounded-xl px-6 font-bold shadow-md">
+                  {isUploading ? 'Uploading...' : lessonToEdit ? 'Save Changes' : 'Create Lesson'}
+                </Button>
+              </div>
+            </div>
           </div>
         </form>
       </DialogContent>
