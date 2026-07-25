@@ -14,6 +14,11 @@ import { formatCurrency } from '@/lib/format'
 import { getCourseIcon } from '@/lib/course-icons'
 import { SearchIcon, BookXIcon } from 'lucide-react'
 
+function stripHtml(html: string | undefined | null): string {
+  if (!html) return ''
+  return html.replace(/<[^>]*>?/gm, '').trim()
+}
+
 export default function StudentBrowsePage() {
   const [courses, setCourses] = useState<ServerCourse[]>([])
   const [myEnrollments, setMyEnrollments] = useState<ServerEnrollment[]>([])
@@ -117,7 +122,7 @@ export default function StudentBrowsePage() {
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">{course.title}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{course.description}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{stripHtml(course.description)}</p>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span>{course.level}</span>

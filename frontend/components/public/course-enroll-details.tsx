@@ -20,6 +20,11 @@ interface CourseEnrollDetailsProps {
   course: Course
 }
 
+function stripHtml(html: string | undefined | null): string {
+  if (!html) return ''
+  return html.replace(/<[^>]*>?/gm, '').trim()
+}
+
 export function CourseEnrollDetails({ course }: CourseEnrollDetailsProps) {
   const router = useRouter()
   const { user, loading } = useAuth()
@@ -65,7 +70,7 @@ export function CourseEnrollDetails({ course }: CourseEnrollDetailsProps) {
             </div>
             <div>
               <h1 className="font-display text-3xl font-semibold text-foreground">{course.title}</h1>
-              <p className="text-sm text-muted-foreground">{course.description}</p>
+              <p className="text-sm text-muted-foreground">{stripHtml(course.description)}</p>
               <p className="mt-3 text-sm text-muted-foreground">
                 Student: <span className="font-medium text-foreground">{user.name}</span> · {user.email}
               </p>

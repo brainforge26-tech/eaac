@@ -10,6 +10,11 @@ import { formatCurrency } from '@/lib/format'
 import { CourseReviewStats } from '@/components/cards/course-review-stats'
 import type { CourseWithTeacher } from '@/services'
 
+function stripHtml(html: string | undefined | null): string {
+  if (!html) return ''
+  return html.replace(/<[^>]*>?/gm, '').trim()
+}
+
 export function CourseCard({ course }: { course: CourseWithTeacher }) {
   const Icon = getCourseIcon(course.icon)
   return (
@@ -24,7 +29,7 @@ export function CourseCard({ course }: { course: CourseWithTeacher }) {
         <div className="flex flex-col gap-1">
           <h3 className="font-display text-lg font-semibold text-foreground">{course.title}</h3>
           <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-            {course.description}
+            {stripHtml(course.description)}
           </p>
         </div>
         <CourseReviewStats courseId={course.id} fallbackRating={course.rating} />
