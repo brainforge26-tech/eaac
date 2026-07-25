@@ -3,6 +3,7 @@ import { catchAsync } from '../../app/helper/catchAsync';
 import { sendResponse } from '../../app/shared/sendResponse';
 import { AuthService } from './auth.service';
 import httpStatus from 'http-status';
+import ApiError from '../../app/error/ApiError';
 const isProduction = process.env.NODE_ENV === 'production';
 
 const cookieOptions = {
@@ -71,21 +72,33 @@ const logingUser = catchAsync(async (req, res) => {
 
 
 const refeshToken = catchAsync(async (req, res) => {
-  const { refreshToken } = req.cookies;
+  const token = req.cookies?.refreshToken || req.body?.refreshToken;
 
-  const result = await AuthService.refeshTokenInToForDb(refreshToken);
+  if (!token) {
+    res.clearCookie('bf_access_token', cookieOptions);
+    res.clearCookie('refreshToken', cookieOptions);
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'Refresh token is required');
+  }
 
-  res.cookie('bf_access_token', result.accessToken, {
-    ...cookieOptions,
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  });
+  try {
+    const result = await AuthService.refeshTokenInToForDb(token);
 
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: 'Access token refreshed',
-    data: result,
-  });
+    res.cookie('bf_access_token', result.accessToken, {
+      ...cookieOptions,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: 'Access token refreshed',
+      data: result,
+    });
+  } catch (error) {
+    res.clearCookie('bf_access_token', cookieOptions);
+    res.clearCookie('refreshToken', cookieOptions);
+    throw error;
+  }
 });
 
 const cheangePassword = catchAsync(async (req, res) => {

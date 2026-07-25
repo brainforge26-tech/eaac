@@ -26,6 +26,8 @@ model User {
   studentProfile    Student?
   teacherProfile    Teacher?
   uploadedMaterials CourseMaterial[] @relation("UploadedMaterials")
+  createdLessons    Lesson[]         @relation("CreatedLessons")
+  lessonProgresses  LessonProgress[]
 }
 
 model Teacher {
@@ -67,6 +69,7 @@ model Course {
   reviews        Review[]
   courseReviews  CourseReview[]
   materials      CourseMaterial[]
+  sections       Section[]
 }
 
 model PaymentMethod {
@@ -273,3 +276,62 @@ enum NoticeAudience {
   teachers
   parents
 }
+
+enum LessonType {
+  PDF
+  VIDEO
+}
+
+enum VideoSource {
+  UPLOAD
+  YOUTUBE
+}
+
+model Section {
+  id        String   @id @default(uuid())
+  courseId  String
+  title     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id                 String           @id @default(uuid())
+  sectionId          String
+  title              String
+  description        String?
+  lessonType         LessonType
+  videoSource        VideoSource?
+  fileUrl            String?
+  publicId           String?
+  youtubeUrl         String?
+  thumbnail          String?
+  duration           Float?           @default(0)
+  order              Int              @default(0)
+  isPreview          Boolean          @default(false)
+  createdBy          String
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  section            Section          @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  creator            User             @relation("CreatedLessons", fields: [createdBy], references: [id])
+  progressRecords    LessonProgress[]
+}
+
+model LessonProgress {
+  id                  String    @id @default(uuid())
+  studentId           String
+  lessonId            String
+  isCompleted         Boolean   @default(false)
+  lastWatchedPosition Float     @default(0)
+  completedAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  student             User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson              Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, lessonId])
+}
+

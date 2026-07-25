@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { BookOpen, BellRing, CheckCircle2, Clock, ArrowRight } from 'lucide-react'
+import { BookOpen, BellRing, CheckCircle2, Clock, ArrowRight, Video, Sparkles } from 'lucide-react'
 import { getStudentDashboard, type StudentDashboardData } from '@/services'
 import { MetricCard } from '@/components/dashboard/metric-card'
 import { SectionCard } from '@/components/dashboard/section-card'
@@ -63,6 +63,30 @@ export default function StudentDashboardPage() {
         </p>
       </div>
 
+      {/* ── Learning Portal & Video Banner ── */}
+      <div className="rounded-3xl border border-primary/30 bg-gradient-to-r from-primary/15 via-primary/5 to-background p-6 shadow-md">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-0.5 text-xs font-bold shadow-xs">
+              <Sparkles className="h-3.5 w-3.5" />
+              NEW: High Quality Video Learning Portal
+            </div>
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Video className="h-5 w-5 text-primary" />
+              ভিডিও ক্লাস, ইউটিউব লেকচার ও PDF নোটস
+            </h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              আপনার অনুমোদিত কোর্সের সকল ভিডিও ক্লাস ও লেকচার ড্যাশবোর্ড থেকেই সরাসরি প্লে করুন।
+            </p>
+          </div>
+
+          <Button render={<Link href="/dashboard/student/courses" />} className="gap-2 font-bold shadow-md shrink-0">
+            <Video className="h-4 w-4" />
+            <span>ভিডিও ক্লাসসমূহ দেখুন</span>
+          </Button>
+        </div>
+      </div>
+
       {/* Metrics */}
       <div className="grid gap-4 md:grid-cols-3">
         <MetricCard
@@ -109,29 +133,40 @@ export default function StudentDashboardPage() {
             {data.enrollments.map((enrollment) => {
               const course = enrollment.course
               const Icon = getCourseIcon(course?.icon ?? '')
+              const isApproved = enrollment.enrollmentStatus === 'approved'
+
               return (
                 <div
                   key={enrollment.id}
-                  className="flex gap-4 rounded-2xl border border-border/60 bg-background/70 p-4"
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-border/60 bg-background/70 p-4"
                 >
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="size-6" />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-1 min-w-0">
-                    <p className="font-medium text-foreground truncate">{course?.title ?? 'Unknown Course'}</p>
-                    <p className="text-xs text-muted-foreground">{course?.category} • {course?.duration}</p>
-                    <div className="mt-1 flex items-center gap-2 flex-wrap">
-                      <Badge variant={enrollment.enrollmentStatus === 'approved' ? 'default' : 'secondary'} className="text-xs">
-                        {enrollment.enrollmentStatus}
-                      </Badge>
-                      <Badge variant={enrollment.paymentStatus === 'paid' ? 'default' : 'secondary'} className="text-xs">
-                        {enrollment.paymentStatus}
-                      </Badge>
+                  <div className="flex gap-4">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon className="size-6" />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Enrolled: {formatDate(enrollment.enrolledAt)}
-                    </p>
+                    <div className="flex flex-1 flex-col gap-1 min-w-0">
+                      <p className="font-semibold text-foreground truncate">{course?.title ?? 'Unknown Course'}</p>
+                      <p className="text-xs text-muted-foreground">{course?.category} • {course?.duration}</p>
+                      <div className="mt-1 flex items-center gap-2 flex-wrap">
+                        <Badge variant={enrollment.enrollmentStatus === 'approved' ? 'default' : 'secondary'} className="text-xs">
+                          {enrollment.enrollmentStatus}
+                        </Badge>
+                        <Badge variant={enrollment.paymentStatus === 'paid' ? 'default' : 'secondary'} className="text-xs">
+                          {enrollment.paymentStatus}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Enrolled: {formatDate(enrollment.enrolledAt)}
+                      </p>
+                    </div>
                   </div>
+
+                  {isApproved && course?.id && (
+                    <Button render={<Link href={`/dashboard/student/courses/${course.id}/learn`} />} size="sm" className="w-full gap-1.5 font-bold mt-2">
+                      <Video className="w-3.5 h-3.5" />
+                      <span>ভিডিও ক্লাস দেখুন (Start Learning)</span>
+                    </Button>
+                  )}
                 </div>
               )
             })}

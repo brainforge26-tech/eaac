@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, BookOpen, Download, FileText } from 'lucide-react'
+import { ArrowLeft, BookOpen, Download, FileText, Video, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 
 import {
@@ -129,6 +129,33 @@ export default function StudentMaterialsPage() {
               <ArrowLeft className="mr-2 h-4 w-4" />
               ড্যাশবোর্ড
             </Button>
+        </div>
+      </div>
+
+      {/* ── New Video & Learning Portal Banner ── */}
+      <div className="rounded-3xl border border-primary/30 bg-gradient-to-r from-primary/15 via-primary/5 to-background p-6 shadow-md">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-3 py-1 text-xs font-bold shadow-xs">
+              <Sparkles className="h-3.5 w-3.5" />
+              নতুন ফিচার: হাইব্রিড ভিডিও ও ভিডিও ক্লাস প্লেয়ার
+            </div>
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Video className="h-5 w-5 text-primary" />
+              ভিডিও ক্লাস, ইউটিউব লেকচার ও অল-ইন-ওয়ান প্লেয়ার
+            </h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              সকল ভিডিও লেসন, ক্লাউডিনারি ফাইল ও ইউটিউব ক্লাস দেখতে এবং কোর্স প্রোগ্রেস ট্র্যাক করতে লার্নিং পোর্টালে প্রবেশ করুন।
+            </p>
+          </div>
+
+          <Button
+            render={<Link href="/dashboard/student/courses" />}
+            className="gap-2 font-bold shadow-md bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+          >
+            <Video className="h-4 w-4" />
+            <span>লার্নিং পোর্টালে প্রবেশ করুন</span>
+          </Button>
         </div>
       </div>
 

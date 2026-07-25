@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BookOpen, BellRing, Users } from 'lucide-react'
+import Link from 'next/link'
+import { BookOpen, BellRing, Users, Video, Sparkles } from 'lucide-react'
 import { getTeacherDashboard, type TeacherDashboardData } from '@/services'
 import { MetricCard } from '@/components/dashboard/metric-card'
 import { SectionCard } from '@/components/dashboard/section-card'
 import { DataTable } from '@/components/dashboard/data-table'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/use-auth'
 
 export default function TeacherDashboardPage() {
@@ -56,6 +58,30 @@ export default function TeacherDashboardPage() {
         </p>
       </div>
 
+      {/* ── Video & Curriculum Upload Banner ── */}
+      <div className="rounded-3xl border border-primary/30 bg-gradient-to-r from-primary/15 via-primary/5 to-background p-6 shadow-md">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3 py-0.5 text-xs font-bold shadow-xs">
+              <Sparkles className="h-3.5 w-3.5" />
+              NEW: High Quality Video Upload System
+            </div>
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Video className="h-5 w-5 text-primary" />
+              Upload Cloudinary Videos, YouTube Links & Create Sections
+            </h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              Select any assigned course below to manage its modules, upload videos, and organize lessons for your students.
+            </p>
+          </div>
+
+          <Button render={<Link href="/dashboard/teacher/courses" />} className="gap-2 font-bold shadow-md shrink-0">
+            <Video className="h-4 w-4" />
+            <span>Manage Video Lessons</span>
+          </Button>
+        </div>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-3">
         <MetricCard title="Assigned Courses" value={data.courses.length.toString()} description="Courses under your instruction" icon={BookOpen} trend="Active batches" />
         <MetricCard title="Total Students" value={data.totalStudents.toString()} description="Enrolled learners across your courses" icon={Users} trend="Across all courses" />
@@ -68,10 +94,20 @@ export default function TeacherDashboardPage() {
         ) : (
           <DataTable
             columns={[
-              { header: 'Course',   accessor: (row) => row.title },
+              { header: 'Course',   accessor: (row) => <span className="font-bold text-foreground">{row.title}</span> },
               { header: 'Category', accessor: 'category' },
               { header: 'Level',    accessor: 'level' },
-              { header: 'Seats',    accessor: (row) => `${row.seats} seats` },
+              {
+                header: 'Curriculum & Video Upload',
+                accessor: (row) => (
+                  <Button asChild size="sm" variant="outline" className="gap-1.5 font-semibold text-xs border-primary/30 hover:bg-primary/10">
+                    <Link href={`/dashboard/teacher/courses/${row.id}/curriculum`}>
+                      <Video className="w-3.5 h-3.5 text-primary" />
+                      <span>Upload Video / Lessons</span>
+                    </Link>
+                  </Button>
+                ),
+              },
             ]}
             data={data.courses}
           />

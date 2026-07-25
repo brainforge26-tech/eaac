@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, BookOpen, Plus, Pencil, Trash2 } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { ArrowLeft, BookOpen, Plus, Pencil, Trash2, Video } from 'lucide-react'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { RichTextEditor } from '@/components/ui/rich-text-editor'
 
 import { getCourses } from '@/services'
 import { updateCourse, deleteCourse, type ServerCourse } from '@/serverdata/courses'
@@ -60,6 +61,7 @@ export default function AdminCoursesPage() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<EditFormValues>({ resolver: zodResolver(editSchema) as any })
 
@@ -196,7 +198,16 @@ export default function AdminCoursesPage() {
               {
                 header: 'Actions',
                 accessor: (row) => (
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      render={<Link href={`/dashboard/teacher/courses/${row.id}/curriculum`} />}
+                      size="sm"
+                      variant="outline"
+                      className="h-7 px-2 text-xs border-primary/30"
+                    >
+                      <Video className="size-3 mr-1 text-primary" />
+                      Curriculum
+                    </Button>
                     <Button
                       size="sm"
                       variant="outline"
@@ -285,8 +296,19 @@ export default function AdminCoursesPage() {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="c-description">Description</Label>
-              <Textarea id="c-description" rows={3} {...register('description')} />
+              <Label>Description (Rich Text Editor)</Label>
+              <Controller
+                name="description"
+                control={control}
+                render={({ field }) => (
+                  <RichTextEditor
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Describe the course content..."
+                    minHeight="140px"
+                  />
+                )}
+              />
               {errors.description && <p className="text-sm text-destructive">{errors.description.message}</p>}
             </div>
 

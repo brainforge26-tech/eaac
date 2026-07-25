@@ -130,13 +130,13 @@ const refeshTokenInToForDb = async (token: string) => {
   try {
     decode = jwt.verify(token, config.jwt.refresh_token_secret as string) as JwtPayload;
   } catch {
-    throw new ApiError(httpStatus.UNAUTHORIZED, 'Invalid or expired refresh token');
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'Invalid or expired refresh token. Please login again.');
   }
 
   const isExistUser = await prisma.user.findUnique({ where: { email: decode.email } });
 
   if (!isExistUser) {
-    throw new ApiError(httpStatus.UNAUTHORIZED, 'You are not authorized');
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'User no longer exists');
   }
 
   const accessToken = createToken(

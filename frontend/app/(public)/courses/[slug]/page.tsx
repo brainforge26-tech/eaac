@@ -11,6 +11,7 @@ import { getCourseIcon } from '@/lib/course-icons'
 import { formatCurrency } from '@/lib/format'
 import { EnrollButton } from '@/components/public/enroll-button'
 import { CourseReviewSection } from '@/components/public/course-review-section'
+import { PublicCourseCurriculum } from '@/components/public/PublicCourseCurriculum'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -22,6 +23,11 @@ import {
   CalendarIcon,
   CheckCircle2Icon,
 } from 'lucide-react'
+
+function stripHtml(html: string) {
+  if (!html) return ''
+  return html.replace(/<[^>]*>?/gm, '')
+}
 
 export default function CourseDetailPage() {
   const params = useParams()
@@ -98,7 +104,6 @@ export default function CourseDetailPage() {
                 <h1 className="font-display text-3xl font-bold text-balance text-foreground md:text-4xl">
                   {course.title}
                 </h1>
-                <p className="max-w-2xl text-pretty text-muted-foreground">{course.description}</p>
               </div>
             </div>
           </div>
@@ -111,7 +116,10 @@ export default function CourseDetailPage() {
             <Card>
               <CardHeader><CardTitle>Course Overview</CardTitle></CardHeader>
               <CardContent>
-                <p className="leading-relaxed text-muted-foreground">{course.description}</p>
+                <div
+                  className="prose max-w-none dark:prose-invert text-foreground leading-relaxed [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-2 [&_li]:my-1 [&_a]:text-primary [&_a]:underline [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:my-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:my-2.5 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:my-2"
+                  dangerouslySetInnerHTML={{ __html: course.description }}
+                />
               </CardContent>
             </Card>
 
@@ -128,6 +136,9 @@ export default function CourseDetailPage() {
                 </ul>
               </CardContent>
             </Card>
+
+            {/* ── Public Course Curriculum & Preview System ── */}
+            <PublicCourseCurriculum course={course} instructor={instructor} />
 
             {instructor && (
               <Card>

@@ -3,9 +3,10 @@
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { RichTextEditor } from '@/components/ui/rich-text-editor'
 
 import { createStudent } from '@/serverdata/students'
 import { createCourse } from '@/serverdata/courses'
@@ -205,6 +206,7 @@ export function CourseRegistrationForm() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<CourseFormValues>({
     resolver: zodResolver(courseSchema) as any,
@@ -294,11 +296,17 @@ export function CourseRegistrationForm() {
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="course-description">Description</Label>
-        <Textarea
-          id="course-description"
-          placeholder="Describe the program outcome and expectations."
-          {...register('description')}
+        <Label>Description (Rich Text Editor)</Label>
+        <Controller
+          name="description"
+          control={control}
+          render={({ field }) => (
+            <RichTextEditor
+              value={field.value}
+              onChange={field.onChange}
+              placeholder="Describe the program outcome, syllabus, and expectations..."
+            />
+          )}
         />
         {errors.description ? <p className="text-sm text-destructive">{errors.description.message}</p> : null}
       </div>

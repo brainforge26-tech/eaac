@@ -1,14 +1,24 @@
 'use client'
 
 import * as React from 'react'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import type { Role, User } from '@/types'
 import {
   loginApi,
   registerApi,
+  getAuthStatusApi,
   type ServerRole,
   type ServerUser,
 } from '@/serverdata/auth'
-import { setAccessToken, removeAccessToken } from '@/serverdata/api'
+import {
+  setAccessToken,
+  removeAccessToken,
+  getAccessToken,
+  setRefreshToken,
+  removeRefreshToken,
+  setSessionExpiredHandler,
+} from '@/serverdata/api'
 
 const STORAGE_KEY = 'bf_auth_user'
 
@@ -51,20 +61,7 @@ export function AuthProvider({
 }) {
   const [user, setUser] = React.useState<User | null>(null)
   const [loading, setLoading] = React.useState(true)
-
-  React.useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-
-      if (stored) {
-        setUser(JSON.parse(stored))
-      }
-    } catch {
-      localStorage.removeItem(STORAGE_KEY)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const router = useRouter()
 
   const persist = React.useCallback((u: User | null) => {
     setUser(u)
@@ -76,6 +73,47 @@ export function AuthProvider({
     }
   }, [])
 
+  const handleSessionExpired = React.useCallback(() => {
+    removeAccessToken()
+    removeRefreshToken()
+    persist(null)
+    toast.error('Your session has expired. Please log in again.')
+    if (typeof window !== 'undefined') {
+      window.location.href = '/login'
+    }
+  }, [persist])
+
+  // Verify session on app initialization
+  React.useEffect(() => {
+    setSessionExpiredHandler(handleSessionExpired)
+
+    const initAuth = async () => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY)
+        const token = getAccessToken()
+
+        if (stored || token) {
+          if (stored) {
+            setUser(JSON.parse(stored))
+          }
+
+          // Verify session validity with backend
+          const status = await getAuthStatusApi()
+          if (status.authenticated && status.user) {
+            const clientUser = toClientUser(status.user)
+            persist(clientUser)
+          }
+        }
+      } catch {
+        handleSessionExpired()
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    initAuth()
+  }, [handleSessionExpired, persist])
+
   const login = React.useCallback(
     async (email: string, password: string): Promise<User> => {
       const response = await loginApi({
@@ -85,8 +123,11 @@ export function AuthProvider({
 
       const clientUser = toClientUser(response.user)
 
-      // Store access token in localStorage
+      // Store tokens in localStorage
       setAccessToken(response.accessToken)
+      if (response.refreshToken) {
+        setRefreshToken(response.refreshToken)
+      }
 
       persist(clientUser)
 
@@ -119,20 +160,19 @@ export function AuthProvider({
   const logout = React.useCallback(async () => {
     try {
       // Call backend logout endpoint to clear httpOnly cookies
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api'}/auth/logout`, {
         method: 'POST',
         credentials: 'include',
       })
     } catch (error) {
-      // Continue with logout even if backend call fails
       console.error('Logout error:', error)
     } finally {
-      // Clear access token from localStorage
       removeAccessToken()
-      // Clear user data from localStorage
+      removeRefreshToken()
       persist(null)
+      router.push('/login')
     }
-  }, [persist])
+  }, [persist, router])
 
   const value = React.useMemo(
     () => ({

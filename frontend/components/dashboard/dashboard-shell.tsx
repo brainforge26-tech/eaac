@@ -19,6 +19,7 @@ import {
   Star,
   UserCircle2,
   Users,
+  Video,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -45,19 +46,19 @@ const navConfig: Record<Role, { label: string; href: string; icon: typeof Layout
   ],
   teacher: [
     { label: 'ড্যাশবোর্ড', href: '/dashboard/teacher', icon: LayoutGrid },
-    { label: 'আমার কোর্স', href: '/dashboard/teacher/courses', icon: BookOpen },
+    { label: 'আমার কোর্স ও ভিডিও লেসন', href: '/dashboard/teacher/courses', icon: BookOpen },
     { label: 'শিক্ষার্থীরা', href: '/dashboard/teacher/students', icon: Users },
     { label: 'উপস্থিতি', href: '/dashboard/teacher/attendance', icon: CalendarCheck },
-    { label: 'কোর্স ম্যাটেরিয়াল', href: '/dashboard/teacher/materials', icon: FileText },
+    { label: 'নোট ও ফাইল (PDF)', href: '/dashboard/teacher/materials', icon: FileText },
     { label: 'নোটিশ', href: '/dashboard/teacher/notices', icon: BellRing },
     { label: 'প্রোফাইল', href: '/dashboard/teacher/profile', icon: UserCircle2 },
   ],
   student: [
     { label: 'ড্যাশবোর্ড', href: '/dashboard/student', icon: LayoutGrid },
-    { label: 'আমার কোর্স', href: '/dashboard/student/courses', icon: BookOpen },
+    { label: 'আমার কোর্স ও ভিডিও লেসন', href: '/dashboard/student/courses', icon: BookOpen },
     { label: 'কোর্স ব্রাউজ', href: '/dashboard/student/browse', icon: BarChart3 },
     { label: 'উপস্থিতি', href: '/dashboard/student/attendance', icon: CalendarCheck },
-    { label: 'ম্যাটেরিয়ালস', href: '/dashboard/student/materials', icon: FileText },
+    { label: 'নোট ও ফাইল (PDF)', href: '/dashboard/student/materials', icon: FileText },
     { label: 'রিভিউ', href: '/dashboard/student/reviews', icon: Star },
     { label: 'নোটিশ', href: '/dashboard/student/notices', icon: BellRing },
     { label: 'প্রোফাইল', href: '/dashboard/student/profile', icon: UserCircle2 },
@@ -126,7 +127,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
                 return (
                   <Link
-                    key={item.href}
+                    key={`${item.href}-${item.label}`}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
@@ -179,7 +180,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
             return (
               <Link
-                key={item.href}
+                key={`${item.href}-${item.label}`}
                 href={item.href}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                   active

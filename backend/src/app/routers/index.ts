@@ -16,6 +16,9 @@ import { PaymentMethodRoutes } from '../../modules/paymentMethods/paymentMethods
 import { CourseReviewRoutes } from '../../modules/courseReview/courseReview.routes';
 import { CourseMaterialRoutes } from '../../modules/courseMaterial/courseMaterial.routes';
 import { UploadRoutes } from '../../modules/upload/upload.routes';
+import { SectionRoutes } from '../../modules/section/section.routes';
+import { LessonRoutes } from '../../modules/lesson/lesson.routes';
+import { LessonProgressRoutes } from '../../modules/lessonProgress/lessonProgress.routes';
 
 const router = express.Router();
 
@@ -37,6 +40,9 @@ const moduleRoutes = [
   { path: '/course-review',   route: CourseReviewRoutes },
   { path: '/course-material', route: CourseMaterialRoutes },
   { path: '/upload', route: UploadRoutes },
+  { path: '/sections', route: SectionRoutes },
+  { path: '/lessons', route: LessonRoutes },
+  { path: '/lesson-progress', route: LessonProgressRoutes },
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

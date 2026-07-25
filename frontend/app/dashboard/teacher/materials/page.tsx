@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Download, FileText, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, Download, FileText, Trash2, Upload, Video, Sparkles } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -166,6 +166,41 @@ export default function TeacherMaterialsPage() {
               <ArrowLeft className="mr-2 h-4 w-4" />
               ড্যাশবোর্ড
             </Button>
+        </div>
+      </div>
+
+      {/* ── New Hybrid Video Upload Banner ── */}
+      <div className="rounded-3xl border border-primary/30 bg-gradient-to-r from-primary/15 via-primary/5 to-background p-6 shadow-md">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-3 py-1 text-xs font-bold shadow-xs">
+              <Sparkles className="h-3.5 w-3.5" />
+              নতুন ফিচার: হাইব্রিড ভিডিও ও কারিকুলাম বিল্ডার
+            </div>
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Video className="h-5 w-5 text-primary" />
+              ভিডিও আপলোড (Cloudinary), YouTube ও সেকশন ম্যানেজমেন্ট
+            </h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              এখন প্রতিটি কোর্সে সেকশন তৈরি করে Cloudinary-তে ভিডিও আপলোড, YouTube লিঙ্ক বা PDF লেসন সাজাতে পারবেন।
+            </p>
+          </div>
+
+          <Button
+            render={
+              <Link
+                href={
+                  selectedCourseId
+                    ? `/dashboard/teacher/courses/${selectedCourseId}/curriculum`
+                    : '/dashboard/teacher/courses'
+                }
+              />
+            }
+            className="gap-2 font-bold shadow-md bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+          >
+            <Video className="h-4 w-4" />
+            <span>ভিডিও ও কারিকুলাম ম্যানেজ করুন</span>
+          </Button>
         </div>
       </div>
 

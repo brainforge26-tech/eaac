@@ -76,4 +76,39 @@ const auth = (...roles: Role[]) => {
   };
 };
 
+export const optionalAuth = async (
+  req: Request & { user?: any },
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const authHeader = req.headers.authorization;
+    const cookieToken = req.cookies?.bf_access_token;
+    let token: string | undefined;
+
+    if (authHeader) {
+      token = authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7)
+        : authHeader;
+    } else if (cookieToken) {
+      token = cookieToken;
+    }
+
+    if (token) {
+      try {
+        const verifiedUser = Jwthelper.verifyToken(
+          token,
+          config.jwt.jwt_scret as string
+        ) as JwtPayload;
+        req.user = verifiedUser;
+      } catch {
+        req.user = undefined;
+      }
+    }
+    next();
+  } catch {
+    next();
+  }
+};
+
 export default auth;

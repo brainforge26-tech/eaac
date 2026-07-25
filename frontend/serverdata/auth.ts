@@ -75,3 +75,10 @@ export async function changePasswordApi(
 ): Promise<void> {
   await apiPost('/auth/change-password', payload)
 }
+
+export async function getAuthStatusApi(): Promise<{ authenticated: boolean; user: ServerUser }> {
+  const res = await apiFetch<{ authenticated: boolean; user: ServerUser }>('/auth/status', {
+    method: 'GET',
+  })
+  return res.data
+}
