@@ -100,11 +100,14 @@ export default function TeacherDashboardPage() {
               {
                 header: 'Curriculum & Video Upload',
                 accessor: (row) => (
-                  <Button asChild size="sm" variant="outline" className="gap-1.5 font-semibold text-xs border-primary/30 hover:bg-primary/10">
-                    <Link href={`/dashboard/teacher/courses/${row.id}/curriculum`}>
-                      <Video className="w-3.5 h-3.5 text-primary" />
-                      <span>Upload Video / Lessons</span>
-                    </Link>
+                  <Button
+                    render={<Link href={`/dashboard/teacher/courses/${row.id}/curriculum`} />}
+                    size="sm"
+                    variant="outline"
+                    className="gap-1.5 font-semibold text-xs border-primary/30 hover:bg-primary/10"
+                  >
+                    <Video className="w-3.5 h-3.5 text-primary" />
+                    <span>Upload Video / Lessons</span>
                   </Button>
                 ),
               },
