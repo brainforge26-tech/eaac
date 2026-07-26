@@ -5,6 +5,7 @@ import { Providers } from '@/components/providers'
 
 import './globals.css'
 import MouseFollower from '@/components/MouseFollower'
+import { FloatingContactWidget } from '@/components/public/floating-contact-widget'
 
 export const metadata: Metadata = {
   title: 'DOHS Coaching Center — Management System',
@@ -41,6 +42,7 @@ export default function RootLayout({
 
         <Providers>
           {children}
+          <FloatingContactWidget />
         </Providers>
 
         <Toaster position="top-right" richColors />
