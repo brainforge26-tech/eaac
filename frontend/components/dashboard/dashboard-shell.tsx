@@ -44,6 +44,7 @@ const navConfig: Record<Role, { label: string; href: string; icon: typeof Layout
     { label: 'ফটো গ্যালারি', href: '/dashboard/admin/photo-gallery', icon: Camera },
     { label: 'টেস্টিমনিয়ালস', href: '/dashboard/admin/reviews', icon: Star },
     { label: 'কোর্স রিভিউ', href: '/dashboard/admin/course-reviews', icon: Star },
+    { label: 'হোম সেটিংস', href: '/dashboard/admin/home-settings', icon: Video },
     { label: 'প্রোফাইল', href: '/dashboard/admin/profile', icon: UserCircle2 },
   ],
   teacher: [
@@ -103,13 +104,14 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   return (
     <div className="min-h-screen bg-[#f4f6fb]">
+      {/* Mobile Drawer */}
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent
           side="left"
           className="w-72 max-w-[85vw] border-0 bg-[linear-gradient(180deg,#2f3fa8_0%,#1f2c85_100%)] p-0 text-white"
         >
           <div className="flex h-full flex-col px-4 py-6">
-            <div className="mb-8 flex items-center gap-3 px-2">
+            <div className="mb-6 flex items-center gap-3 px-2 shrink-0">
               <div className="flex size-9 items-center justify-center rounded-xl bg-white/15">
                 <ShieldCheck className="size-5" />
               </div>
@@ -122,7 +124,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
               </div>
             </div>
 
-            <nav className="flex flex-1 flex-col gap-1">
+            {/* Scrollable Navigation List */}
+            <nav className="flex flex-1 flex-col gap-1 overflow-y-auto pr-1 text-sm custom-sidebar-scroll">
               {links.map((item) => {
                 const Icon = item.icon
                 const active = pathname === item.href
@@ -132,37 +135,40 @@ export function DashboardShell({ children }: DashboardShellProps) {
                     key={`${item.href}-${item.label}`}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                       active
                         ? 'bg-white text-[#2f3fa8] shadow-sm'
                         : 'text-white/75 hover:bg-white/10 hover:text-white'
                     }`}
                   >
-                    <Icon className="size-4" />
-                    {item.label}
+                    <Icon className="size-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
                   </Link>
                 )
               })}
             </nav>
 
-            <Button
-              variant="ghost"
-              className="w-full justify-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white"
-              onClick={async () => {
-                await logout()
-                setMobileMenuOpen(false)
-                router.push('/login')
-              }}
-            >
-              <LogOut className="size-4" />
-              লগআউট
-            </Button>
+            <div className="pt-4 shrink-0">
+              <Button
+                variant="ghost"
+                className="w-full justify-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white"
+                onClick={async () => {
+                  await logout()
+                  setMobileMenuOpen(false)
+                  router.push('/login')
+                }}
+              >
+                <LogOut className="size-4 shrink-0" />
+                লগআউট
+              </Button>
+            </div>
           </div>
         </SheetContent>
       </Sheet>
 
+      {/* Desktop Fixed Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col bg-[linear-gradient(180deg,#2f3fa8_0%,#1f2c85_100%)] px-4 py-6 text-white lg:flex">
-        <div className="mb-8 flex items-center gap-3 px-2">
+        <div className="mb-6 flex items-center gap-3 px-2 shrink-0">
           <div className="flex size-9 items-center justify-center rounded-xl bg-white/15">
             <ShieldCheck className="size-5" />
           </div>
@@ -175,7 +181,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1">
+        {/* Scrollable Nav with slim scrollbar */}
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto pr-1 text-sm custom-sidebar-scroll">
           {links.map((item) => {
             const Icon = item.icon
             const active = pathname === item.href
@@ -184,32 +191,35 @@ export function DashboardShell({ children }: DashboardShellProps) {
               <Link
                 key={`${item.href}-${item.label}`}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                   active
                     ? 'bg-white text-[#2f3fa8] shadow-sm'
                     : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className="size-4" />
-                {item.label}
+                <Icon className="size-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
               </Link>
             )
           })}
         </nav>
 
-        <Button
-          variant="ghost"
-          className="w-full justify-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white"
-          onClick={async () => {
-            await logout()
-            router.push('/login')
-          }}
-        >
-          <LogOut className="size-4" />
-          লগআউট
-        </Button>
+        <div className="pt-3 shrink-0 border-t border-white/10 mt-2">
+          <Button
+            variant="ghost"
+            className="w-full justify-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white"
+            onClick={async () => {
+              await logout()
+              router.push('/login')
+            }}
+          >
+            <LogOut className="size-4 shrink-0" />
+            লগআউট
+          </Button>
+        </div>
       </aside>
 
+      {/* Main Content Area */}
       <div className="flex min-h-screen flex-1 flex-col lg:ml-64">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-white px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -217,53 +227,47 @@ export function DashboardShell({ children }: DashboardShellProps) {
               type="button"
               aria-label="মেনু"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border/60 bg-white text-muted-foreground shadow-sm lg:hidden"
+              className="flex size-9 items-center justify-center rounded-lg border border-border/60 text-muted-foreground hover:bg-muted lg:hidden"
             >
               <Menu className="size-5" />
             </button>
-            <h1 className="font-display text-lg font-semibold text-foreground sm:text-xl">
+            <span className="text-sm font-semibold text-slate-700">
               {roleTitle} ড্যাশবোর্ড
-            </h1>
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            <Link
-              href="/"
-              aria-label="হোম"
-              className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-primary/5 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10 sm:hidden"
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.push('/')}
+              className="hidden gap-2 sm:flex"
             >
               <Home className="size-4" />
-              <span>হোম</span>
-            </Link>
+              মূল ওয়েবসাইট
+            </Button>
 
-            <Link
-              href="/"
-              aria-label="হোম"
-              className="hidden size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted lg:flex"
-            >
-              <Home className="size-5" />
-            </Link>
+            <div className="flex items-center gap-2 border-l border-border/60 pl-3">
+              <Avatar className="size-8">
+                <AvatarImage src={user.avatar || ''} alt={user.name || ''} />
+                <AvatarFallback className="bg-primary/10 text-xs font-medium text-primary">
+                  {user.name?.slice(0, 2).toUpperCase() || 'US'}
+                </AvatarFallback>
+              </Avatar>
 
-            <button
-              type="button"
-              aria-label="বিজ্ঞপ্তি"
-              className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
-            >
-              <BellRing className="size-5" />
-            </button>
-
-            <Avatar size="sm">
-              <AvatarImage src={user.avatar} alt={user.name} />
-              <AvatarFallback>
-                {user.name.slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+              <div className="hidden text-left sm:block">
+                <p className="text-xs font-semibold leading-tight text-foreground">
+                  {user.name}
+                </p>
+                <p className="text-[11px] capitalize leading-tight text-muted-foreground">
+                  {user.role}
+                </p>
+              </div>
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 space-y-4 p-4 sm:p-6 lg:space-y-6 lg:p-8">
-          {children}
-        </main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   )

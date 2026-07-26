@@ -1,5 +1,6 @@
 import { HeroSection } from "@/components/public/home/hero-section"
 import { PopularCourses } from "@/components/public/home/popular-courses"
+import { AboutVideoSection } from "@/components/public/home/about-video-section"
 import { WhyChooseUs } from "@/components/public/home/why-choose-us"
 import { StatsBand } from "@/components/public/home/stats-band"
 import { FeaturedTeachers } from "@/components/public/home/featured-teachers"
@@ -12,6 +13,7 @@ export default function HomePage() {
     <>
       <HeroSection />
       <PopularCourses />
+      <AboutVideoSection />
       <WhyChooseUs />
       <StatsBand />
       <FeaturedTeachers />
