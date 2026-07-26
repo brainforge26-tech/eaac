@@ -1,8 +1,15 @@
 export interface IContactMessage {
+  id?: string;
+  fullName: string;
   email: string;
-  name: string;
+  subject: string;
   message: string;
-  subject?: string; // This is optional, depending on your requirement
+  isRead?: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
-
+export interface IContactMessageFilters {
+  searchTerm?: string;
+  isRead?: boolean;
+}

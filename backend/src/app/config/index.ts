@@ -33,4 +33,11 @@ export default {
   email_pass: process.env.EMAIL_PASS!,
   email_user: process.env.EMAIL_USER!,
   owner_email: process.env.OWNER_EMAIL,
+  smtp_host: process.env.SMTP_HOST || 'smtp.gmail.com',
+  smtp_port: Number(process.env.SMTP_PORT || 587),
+  smtp_user: process.env.SMTP_USER || process.env.EMAIL_USER || process.env.EMAIL || '',
+  smtp_pass: process.env.SMTP_PASS || process.env.EMAIL_PASS || process.env.APP_PASSWORD || '',
+  admin_email: process.env.ADMIN_EMAIL || process.env.OWNER_EMAIL || process.env.EMAIL_USER || 'brainforge26@gmail.com',
+  telegram_bot_token: process.env.TELEGRAM_BOT_TOKEN || '',
+  telegram_chat_id: process.env.TELEGRAM_CHAT_ID || '',
 };

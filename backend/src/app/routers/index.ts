@@ -2,7 +2,7 @@ import express from 'express';
 import { AuthRoutes } from '../../modules/auth/auth.routes';
 import { UsersRoutes } from '../../modules/users/users.routes';
 import { AdminRoutes } from '../../modules/admin/admin.routes';
-import { MailRoutes } from '../../modules/contact/contact.route';
+import { MailRoutes, ContactRoutes } from '../../modules/contact/contact.route';
 import { CourseRoutes } from '../../modules/courses/courses.routes';
 import { TeacherRoutes } from '../../modules/teachers/teachers.routes';
 import { StudentRoutes } from '../../modules/students/students.routes';
@@ -27,6 +27,7 @@ const moduleRoutes = [
   { path: '/users', route: UsersRoutes },
   { path: '/admin', route: AdminRoutes },
   { path: '/sendMail', route: MailRoutes },
+  { path: '/contact', route: ContactRoutes },
   { path: '/courses', route: CourseRoutes },
   { path: '/teachers', route: TeacherRoutes },
   { path: '/students', route: StudentRoutes },

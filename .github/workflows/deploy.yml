@@ -42,10 +42,17 @@ jobs:
             CLOUDINARY_API_SECRET=uYqRqnOlJ8ZWHurfAyp3EHcrMXc
             EMAIL_USER=rimonamdadul301@gmail.com
             EMAIL_PASS=hwazopngoojnxvcr
+            SMTP_HOST=smtp.gmail.com
+            SMTP_PORT=587
+            SMTP_USER=brainforge26@gmail.com
+            SMTP_PASS=mfuk ivpq xwzp htgz
+            ADMIN_EMAIL=brainforge26@gmail.com
+            TELEGRAM_BOT_TOKEN=8993529988:AAEsTMVNjLibjWiG-LBEdSluTYfYhYksjl4
+            TELEGRAM_CHAT_ID=5793735866
             ENVEOF
             npm install
             npx prisma generate
-            npx prisma migrate deploy
+            npx prisma db push --accept-data-loss
             npm run build
             pm2 restart project-api
             

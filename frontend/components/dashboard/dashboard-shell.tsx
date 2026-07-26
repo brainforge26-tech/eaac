@@ -14,6 +14,7 @@ import {
   Home,
   LayoutGrid,
   LogOut,
+  Mail,
   Menu,
   ShieldCheck,
   Star,
@@ -31,6 +32,7 @@ import type { Role } from '@/types'
 const navConfig: Record<Role, { label: string; href: string; icon: typeof LayoutGrid }[]> = {
   admin: [
     { label: 'ড্যাশবোর্ড', href: '/dashboard/admin', icon: LayoutGrid },
+    { label: 'মেসেজসমূহ', href: '/dashboard/admin/messages', icon: Mail },
     { label: 'শিক্ষার্থীরা', href: '/dashboard/admin/students', icon: Users },
     { label: 'শিক্ষকগণ', href: '/dashboard/admin/teachers', icon: GraduationCap },
     { label: 'কোর্সসমূহ', href: '/dashboard/admin/courses', icon: BookOpen },
