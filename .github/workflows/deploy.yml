@@ -60,6 +60,7 @@ jobs:
             echo "--- Updating Frontend ---"
             cd ../frontend
             echo "NEXT_PUBLIC_API_URL=https://api.dohsedu.com/api" > .env.local
+            echo "NEXT_PUBLIC_WHATSAPP_NUMBER=880159148920" >> .env.local
             npm install
             npm run build
             pm2 restart project-web

@@ -143,10 +143,10 @@ const replyToContactMessageInDb = async (
     where: { id },
   });
 
-  const senderName = adminUser.name || 'DOHS Coaching Center Admin';
-  const senderEmail = adminUser.email || 'admin@dohsedu.com';
+  const senderName = adminUser?.name || 'DOHS Coaching Center Admin';
+  const senderEmail = adminUser?.email || 'admin@dohsedu.com';
 
-  // 1. Send Email to user via Nodemailer Gmail SMTP
+  // Send Email reply
   await sendReplyEmailToUser({
     toEmail: contactMessage.email,
     toName: contactMessage.fullName,
@@ -155,7 +155,7 @@ const replyToContactMessageInDb = async (
     adminName: senderName,
   });
 
-  // 2. Save reply history into PostgreSQL
+  // Save reply record into PostgreSQL
   const replyRecord = await prisma.contactReply.create({
     data: {
       contactMessageId: id,
@@ -166,7 +166,6 @@ const replyToContactMessageInDb = async (
     },
   });
 
-  // 3. Update ContactMessage status, isRead, and repliedAt timestamp
   const updatedMessage = await prisma.contactMessage.update({
     where: { id },
     data: {

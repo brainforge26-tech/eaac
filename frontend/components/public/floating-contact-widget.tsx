@@ -1,217 +1,42 @@
 'use client'
 
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { toast } from 'sonner'
-import { MessageSquare, SendIcon, Sparkles, X, MailCheck } from 'lucide-react'
-
-import { sendContactEmail } from '@/serverdata/contact'
-import { useAuth } from '@/hooks/use-auth'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetTrigger,
-} from '@/components/ui/sheet'
-
-const schema = z.object({
-  name: z.string().trim().min(2, 'আপনার নাম লিখুন'),
-  email: z.string().trim().email('সঠিক ইমেইল এড্রেস লিখুন'),
-  subject: z.string().trim().min(3, 'বার্তার বিষয় লিখুন'),
-  message: z.string().trim().min(5, 'কমপক্ষে ৫ টি অক্ষরে আপনার বার্তা টাইপ করুন'),
-})
-
-type FormValues = z.infer<typeof schema>
+import React from 'react'
 
 export function FloatingContactWidget() {
-  const { user } = useAuth()
-  const [open, setOpen] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '880159148920'
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    values: {
-      name: user?.name || '',
-      email: user?.email || '',
-      subject: '',
-      message: '',
-    },
-  })
-
-  const onSubmit = async (values: FormValues) => {
-    try {
-      await sendContactEmail({
-        name: values.name,
-        email: values.email,
-        subject: values.subject,
-        message: values.message,
-      })
-
-      setSubmitted(true)
-      toast.success('আপনার বার্তাটি সফলভাবে পাঠানো হয়েছে! শীঘ্রই আপনার সাথে যোগাযোগ করা হবে।')
-
-      setTimeout(() => {
-        setSubmitted(false)
-        setOpen(false)
-        reset({
-          name: user?.name || '',
-          email: user?.email || '',
-          subject: '',
-          message: '',
-        })
-      }, 2000)
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : 'মেসেজ পাঠাতে ব্যর্থ হয়েছে। পুনরায় চেষ্টা করুন।'
-      )
-    }
+  const handleWhatsAppClick = () => {
+    // Format number cleanly (strip + or spaces)
+    const cleanNumber = whatsappNumber.replace(/[^0-9]/g, '')
+    const defaultText = encodeURIComponent('আসসালামু আলাইকুম, আমি কোচিং সেন্টার সংক্রান্ত তথ্যের জন্য যোগাযোগ করতে চাই।')
+    const url = `https://wa.me/${cleanNumber}?text=${defaultText}`
+    window.open(url, '_blank', 'noopener,noreferrer')
   }
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      {/* Floating Trigger Button */}
-      <SheetTrigger
-        type="button"
-        aria-label="Contact Support"
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#146373] to-[#0d4652] px-4 py-3 text-white shadow-[0_8px_30px_rgba(20,99,115,0.4)] transition-all duration-300 hover:scale-105 hover:shadow-[0_12px_40px_rgba(20,99,115,0.6)] focus:outline-none group cursor-pointer"
-      >
-        <div className="relative flex items-center justify-center">
-          <MessageSquare className="size-5 transition-transform duration-300 group-hover:rotate-12" />
-          <span className="absolute -top-1 -right-1 flex size-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500"></span>
-          </span>
-        </div>
-        <span className="text-xs font-semibold tracking-wide sm:text-sm">
-          মেসেজ দিন
+    <button
+      type="button"
+      onClick={handleWhatsAppClick}
+      aria-label="Direct WhatsApp Chat"
+      title="হোয়াটসঅ্যাপে সরাসরি চ্যাট করুন"
+      className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white px-4 py-3 shadow-[0_8px_30px_rgba(37,211,102,0.4)] transition-all duration-300 hover:scale-105 hover:shadow-[0_12px_40px_rgba(37,211,102,0.6)] focus:outline-none cursor-pointer group"
+    >
+      <div className="relative flex items-center justify-center">
+        {/* SVG WhatsApp Icon */}
+        <svg
+          className="size-6 fill-current transition-transform duration-300 group-hover:rotate-12"
+          viewBox="0 0 24 24"
+        >
+          <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+        </svg>
+        <span className="absolute -top-1 -right-1 flex size-2.5">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#25D366] opacity-75"></span>
+          <span className="relative inline-flex size-2.5 rounded-full bg-emerald-400"></span>
         </span>
-      </SheetTrigger>
-
-      {/* Slide-over Side Drawer Content */}
-      <SheetContent side="right" className="w-full sm:max-w-md p-0 bg-background border-l border-border shadow-2xl flex flex-col">
-        {/* Drawer Header */}
-        <SheetHeader className="bg-gradient-to-r from-[#146373] via-[#0d4652] to-[#146373] p-6 text-white space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-medium text-white">
-              <Sparkles className="inline size-3 mr-1" />
-              দ্রুত সহায়তা
-            </span>
-          </div>
-          <SheetTitle className="text-xl font-bold text-white">
-            মেসেজ বা প্রশ্ন পাঠান
-          </SheetTitle>
-          <SheetDescription className="text-xs text-white/80">
-            কোর্স, ভর্তি বা তথ্যের জন্য যেকোনো সময় সরাসরি মেসেজ দিন।
-          </SheetDescription>
-        </SheetHeader>
-
-        {/* Drawer Body Form */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {submitted ? (
-            <div className="flex flex-col items-center justify-center py-16 text-center space-y-3">
-              <div className="flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 animate-bounce">
-                <MailCheck className="size-8" />
-              </div>
-              <h3 className="text-lg font-bold text-foreground">মেসেজ পাঠানো সম্পন্ন!</h3>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                আপনার বার্তাটি গ্রহণ করা হয়েছে। আমরা দ্রুত আপনার ইমেইলে উত্তর জানিয়ে দেব।
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              <div className="space-y-1.5">
-                <Label htmlFor="fw-name" className="text-xs font-medium">
-                  আপনার নাম (Full Name)
-                </Label>
-                <Input
-                  id="fw-name"
-                  placeholder="আপনার নাম লিখুন"
-                  {...register('name')}
-                  className="h-10 text-sm"
-                />
-                {errors.name && (
-                  <p className="text-[11px] text-destructive">{errors.name.message}</p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="fw-email" className="text-xs font-medium">
-                  ইমেইল এড্রেস (Email Address)
-                </Label>
-                <Input
-                  id="fw-email"
-                  type="email"
-                  placeholder="সঠিক ইমেইল দিন"
-                  {...register('email')}
-                  className="h-10 text-sm"
-                />
-                {errors.email && (
-                  <p className="text-[11px] text-destructive">{errors.email.message}</p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="fw-subject" className="text-xs font-medium">
-                  বিষয় (Subject)
-                </Label>
-                <Input
-                  id="fw-subject"
-                  placeholder="যেমন: কোর্স বা ভর্তির ফি সংক্রান্ত"
-                  {...register('subject')}
-                  className="h-10 text-sm"
-                />
-                {errors.subject && (
-                  <p className="text-[11px] text-destructive">{errors.subject.message}</p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="fw-message" className="text-xs font-medium">
-                  আপনার বার্তা (Message)
-                </Label>
-                <Textarea
-                  id="fw-message"
-                  placeholder="আপনার প্রশ্ন বা বিস্তারিত বার্তা টাইপ করুন..."
-                  rows={4}
-                  {...register('message')}
-                  className="text-sm resize-none"
-                />
-                {errors.message && (
-                  <p className="text-[11px] text-destructive">{errors.message.message}</p>
-                )}
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-[#146373] hover:bg-[#0d4652] text-white gap-2 shadow-md h-11 text-sm font-semibold rounded-xl mt-2"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <>পাঠানো হচ্ছে...</>
-                ) : (
-                  <>
-                    <SendIcon className="size-4" />
-                    বার্তা পাঠান (Send Message)
-                  </>
-                )}
-              </Button>
-            </form>
-          )}
-        </div>
-      </SheetContent>
-    </Sheet>
+      </div>
+      <span className="text-xs font-bold tracking-wide sm:text-sm">
+        WhatsApp মেসেজ
+      </span>
+    </button>
   )
 }

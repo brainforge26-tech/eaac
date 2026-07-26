@@ -286,7 +286,7 @@ export default function AdminMessageDetailPage() {
             <form onSubmit={handleSendReply} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="reply-to">প্রাপক ইমেইল (To)</Label>
-                <Input id="reply-to" value={message.email} disabled className="bg-muted/50 font-mono text-xs" />
+                <Input id="reply-to" value={message.email || ''} disabled className="bg-muted/50 font-mono text-xs" />
               </div>
 
               <div className="space-y-2">

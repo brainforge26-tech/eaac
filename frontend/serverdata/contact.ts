@@ -5,8 +5,9 @@ import { apiGet, apiPost, apiPatch, apiDelete } from './api'
 export interface ContactPayload {
   name?: string
   fullName?: string
-  email: string
-  subject: string
+  phone?: string
+  email?: string
+  subject?: string
   message: string
 }
 
@@ -25,8 +26,9 @@ export type ContactMessageStatus = 'PENDING' | 'REPLIED'
 export interface ServerContactMessage {
   id: string
   fullName: string
-  email: string
-  subject: string
+  phone?: string | null
+  email?: string | null
+  subject?: string | null
   message: string
   isRead: boolean
   status: ContactMessageStatus
@@ -56,11 +58,11 @@ export interface ReplyPayload {
 /**
  * POST /api/contact
  * Sends a contact form message.
- * No auth required.
  */
 export async function sendContactEmail(payload: ContactPayload): Promise<void> {
   await apiPost<null>('/contact', {
     fullName: payload.fullName || payload.name,
+    phone: payload.phone,
     email: payload.email,
     subject: payload.subject,
     message: payload.message,
