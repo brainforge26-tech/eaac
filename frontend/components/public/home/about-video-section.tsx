@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Sparkles, Target, Compass, Play } from 'lucide-react'
+import { Sparkles, Target, Compass } from 'lucide-react'
 import { getHomeSettings, type ServerHomeSettings } from '@/serverdata/home-settings'
 
 /**
@@ -71,7 +71,7 @@ export function AboutVideoSection() {
   const rawYoutubeUrl = settings?.youtubeUrl || defaultYoutube
 
   const videoId = getYoutubeVideoId(rawYoutubeUrl)
-  // Use custom thumbnail if set by Admin, otherwise default to YouTube HQ Thumbnail
+  // Use custom uploaded thumbnail if set by Admin, otherwise fallback to YouTube HQ Thumbnail
   const thumbnailUrl =
     settings?.videoThumbnail?.trim() ||
     (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : '')
@@ -81,7 +81,7 @@ export function AboutVideoSection() {
     : ''
 
   const togglePlay = () => {
-    setIsPlaying((prev) => !prev)
+    setIsPlaying(true)
   }
 
   return (
@@ -170,7 +170,7 @@ export function AboutVideoSection() {
                     className="h-full w-full border-0 rounded-3xl"
                   />
                 ) : (
-                  /* Custom Poster & Centered Play Button Overlay */
+                  /* Pure Custom Thumbnail Cover without Any Play/Pause Icon */
                   <div
                     onClick={togglePlay}
                     className="relative h-full w-full cursor-pointer group flex items-center justify-center overflow-hidden rounded-3xl"
@@ -184,23 +184,6 @@ export function AboutVideoSection() {
                     ) : (
                       <div className="h-full w-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" />
                     )}
-
-                    {/* Dark Vignette Overlay */}
-                    <div className="absolute inset-0 bg-black/35 transition-opacity group-hover:bg-black/25" />
-
-                    {/* Custom Centered Glowing Play Button */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        togglePlay()
-                      }}
-                      aria-label="Play Video"
-                      className="relative z-10 flex size-16 sm:size-20 items-center justify-center rounded-full bg-primary text-white shadow-[0_10px_35px_rgba(37,99,235,0.6)] transition-all duration-300 group-hover:scale-115 group-hover:bg-primary/90 cursor-pointer"
-                    >
-                      <span className="absolute -inset-2 rounded-full bg-primary/40 animate-ping pointer-events-none" />
-                      <Play className="size-7 sm:size-8 fill-current translate-x-0.5" />
-                    </button>
                   </div>
                 )}
               </div>

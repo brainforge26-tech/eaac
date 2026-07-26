@@ -16,6 +16,7 @@ const getHomeSettingsFromDb = async () => {
         vision:
           'আধুনিক ও ডিজিটাল প্রযুক্তির সমন্বয়ে প্রতিটি শিক্ষার্থীর মেধা বিকাশ ও উজ্জ্বল ভবিষ্যৎ নিশ্চিত করা।',
         youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        videoThumbnail: null,
       },
     });
   }
@@ -25,6 +26,15 @@ const getHomeSettingsFromDb = async () => {
 
 const updateHomeSettingsInDb = async (payload: IUpdateHomeSettingsPayload) => {
   let settings = await prisma.homeSettings.findFirst();
+
+  const updateData: Record<string, any> = {};
+  if (payload.aboutTitle !== undefined) updateData.aboutTitle = payload.aboutTitle;
+  if (payload.aboutSubtitle !== undefined) updateData.aboutSubtitle = payload.aboutSubtitle;
+  if (payload.aboutDescription !== undefined) updateData.aboutDescription = payload.aboutDescription;
+  if (payload.mission !== undefined) updateData.mission = payload.mission;
+  if (payload.vision !== undefined) updateData.vision = payload.vision;
+  if (payload.youtubeUrl !== undefined) updateData.youtubeUrl = payload.youtubeUrl;
+  if (payload.videoThumbnail !== undefined) updateData.videoThumbnail = payload.videoThumbnail;
 
   if (!settings) {
     return await prisma.homeSettings.create({
@@ -37,13 +47,14 @@ const updateHomeSettingsInDb = async (payload: IUpdateHomeSettingsPayload) => {
         mission: payload.mission || '',
         vision: payload.vision || '',
         youtubeUrl: payload.youtubeUrl || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        videoThumbnail: payload.videoThumbnail || null,
       },
     });
   }
 
   return await prisma.homeSettings.update({
     where: { id: settings.id },
-    data: payload,
+    data: updateData,
   });
 };
 
