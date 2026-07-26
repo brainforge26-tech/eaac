@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   Mail,
   Search,
@@ -12,6 +14,8 @@ import {
   Clock,
   User,
   AlertTriangle,
+  Send,
+  MessageSquare,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -20,6 +24,7 @@ import {
   markContactMessageRead,
   deleteContactMessage,
   type ServerContactMessage,
+  type ContactMessageStatus,
 } from '@/serverdata/contact'
 import { SectionCard } from '@/components/dashboard/section-card'
 import { Button } from '@/components/ui/button'
@@ -33,16 +38,14 @@ import {
 } from '@/components/ui/dialog'
 
 export default function AdminMessagesPage() {
+  const router = useRouter()
   const [messages, setMessages] = useState<ServerContactMessage[]>([])
   const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, unreadCount: 0 })
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [page, setPage] = useState(1)
-  const [statusFilter, setStatusFilter] = useState<'all' | 'unread' | 'read'>('all')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'unread' | 'read' | 'PENDING' | 'REPLIED'>('all')
 
-  // Selected message for detail view modal
-  const [selectedMessage, setSelectedMessage] = useState<ServerContactMessage | null>(null)
-  
   // Delete confirmation modal state
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -52,12 +55,15 @@ export default function AdminMessagesPage() {
     try {
       const isReadParam =
         statusFilter === 'unread' ? false : statusFilter === 'read' ? true : undefined
+      const statusParam =
+        statusFilter === 'PENDING' || statusFilter === 'REPLIED' ? (statusFilter as ContactMessageStatus) : undefined
 
       const result = await getContactMessages({
         page,
         limit: 10,
         searchTerm: searchTerm.trim() || undefined,
         isRead: isReadParam,
+        status: statusParam,
       })
 
       setMessages(result.data)
@@ -76,7 +82,7 @@ export default function AdminMessagesPage() {
   const handleMarkAsRead = async (msg: ServerContactMessage) => {
     if (msg.isRead) return
     try {
-      const updated = await markContactMessageRead(msg.id)
+      await markContactMessageRead(msg.id)
       setMessages((prev) =>
         prev.map((item) => (item.id === msg.id ? { ...item, isRead: true } : item))
       )
@@ -84,19 +90,9 @@ export default function AdminMessagesPage() {
         ...prev,
         unreadCount: Math.max(0, prev.unreadCount - 1),
       }))
-      if (selectedMessage?.id === msg.id) {
-        setSelectedMessage({ ...selectedMessage, isRead: true })
-      }
       toast.success('পঠিত হিসেবে চিহ্নিত করা হয়েছে')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'অপারেশন ব্যর্থ হয়েছে')
-    }
-  }
-
-  const handleOpenDetail = (msg: ServerContactMessage) => {
-    setSelectedMessage(msg)
-    if (!msg.isRead) {
-      handleMarkAsRead(msg)
     }
   }
 
@@ -107,9 +103,6 @@ export default function AdminMessagesPage() {
       await deleteContactMessage(deletingId)
       toast.success('মেসেজটি সফলভাবে মুছে ফেলা হয়েছে')
       setDeletingId(null)
-      if (selectedMessage?.id === deletingId) {
-        setSelectedMessage(null)
-      }
       fetchMessages()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'মুছে ফেলতে ব্যর্থ হয়েছে')
@@ -131,7 +124,7 @@ export default function AdminMessagesPage() {
               ইনবক্স ও কন্টাক্ট বার্তা
             </h1>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              ওয়েবসাইট থেকে শিক্ষার্থীদের ও দর্শকদের পাঠানো সব বার্তা এখানে দেখতে ও পরিচালনা করতে পারবেন।
+              ওয়েবসাইট থেকে দর্শকদের পাঠানো বার্তা দেখুন, সরাসরি ইমেইল রিপ্লাই দিন এবং স্ট্যাটাস পরিচালনা করুন।
             </p>
           </div>
 
@@ -154,7 +147,7 @@ export default function AdminMessagesPage() {
       </div>
 
       {/* Main Section */}
-      <SectionCard title="বার্তা তালিকা" description="খুঁজুন, ফিল্টার করুন এবং মেসেজ পরিচালনা করুন">
+      <SectionCard title="বার্তা তালিকা" description="খুঁজুন, ফিল্টার করুন এবং মেসেজের উত্তর দিন">
         {/* Filters and Search Toolbar */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           {/* Search bar */}
@@ -172,7 +165,7 @@ export default function AdminMessagesPage() {
           </div>
 
           {/* Status Filter Tabs */}
-          <div className="flex rounded-xl border border-border bg-muted/40 p-1">
+          <div className="flex flex-wrap rounded-xl border border-border bg-muted/40 p-1 gap-1">
             <button
               type="button"
               onClick={() => {
@@ -187,6 +180,37 @@ export default function AdminMessagesPage() {
             >
               সব ({meta.total})
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter('PENDING')
+                setPage(1)
+              }}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                statusFilter === 'PENDING'
+                  ? 'bg-white text-amber-700 shadow-sm font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              অপেক্ষমাণ (PENDING)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter('REPLIED')
+                setPage(1)
+              }}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                statusFilter === 'REPLIED'
+                  ? 'bg-white text-emerald-700 shadow-sm font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              উত্তর দেওয়া হয়েছে (REPLIED)
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -200,20 +224,6 @@ export default function AdminMessagesPage() {
               }`}
             >
               অপঠিত ({meta.unreadCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter('read')
-                setPage(1)
-              }}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-                statusFilter === 'read'
-                  ? 'bg-white text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              পঠিত
             </button>
           </div>
         </div>
@@ -232,7 +242,7 @@ export default function AdminMessagesPage() {
             <p className="max-w-sm text-xs text-muted-foreground">
               {searchTerm
                 ? 'আপনার সার্চ অনুযায়ী কোনো মেসেজ মেলেনি।'
-                : 'বর্তমানে আপনার ইনবক্সে কোনো মেসেজ নেই।'}
+                : 'বর্তমানে এই ফিল্টারে কোনো মেসেজ নেই।'}
             </p>
           </div>
         ) : (
@@ -249,7 +259,9 @@ export default function AdminMessagesPage() {
                 <div className="flex flex-1 items-start gap-3">
                   <div
                     className={`mt-1 flex size-10 shrink-0 items-center justify-center rounded-xl ${
-                      !msg.isRead
+                      msg.status === 'REPLIED'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : !msg.isRead
                         ? 'bg-primary text-white shadow-sm'
                         : 'bg-muted text-muted-foreground'
                     }`}
@@ -259,30 +271,57 @@ export default function AdminMessagesPage() {
 
                   <div className="flex-1 space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-foreground text-sm sm:text-base">
+                      <Link
+                        href={`/dashboard/admin/messages/${msg.id}`}
+                        className="font-semibold text-foreground text-sm sm:text-base hover:text-primary hover:underline"
+                      >
                         {msg.fullName}
-                      </span>
+                      </Link>
+
                       <span className="text-xs text-muted-foreground font-mono">
                         &lt;{msg.email}&gt;
                       </span>
+
+                      {msg.status === 'REPLIED' ? (
+                        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                          ✓ উত্তর দেওয়া হয়েছে
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
+                          ⏱ অপেক্ষমাণ
+                        </span>
+                      )}
+
                       {!msg.isRead && (
                         <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary">
-                          নতুন অপঠিত
+                          অপঠিত
                         </span>
                       )}
                     </div>
 
-                    <h4 className="text-sm font-medium text-foreground truncate">
+                    <Link
+                      href={`/dashboard/admin/messages/${msg.id}`}
+                      className="block text-sm font-medium text-foreground truncate hover:text-primary"
+                    >
                       {msg.subject}
-                    </h4>
+                    </Link>
 
                     <p className="line-clamp-2 text-xs text-muted-foreground">
                       {msg.message}
                     </p>
 
-                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-1">
-                      <Clock className="size-3" />
-                      <span>{new Date(msg.createdAt).toLocaleString('bn-BD')}</span>
+                    <div className="flex items-center gap-3 text-[11px] text-muted-foreground pt-1">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="size-3" />
+                        {new Date(msg.createdAt).toLocaleString('bn-BD')}
+                      </span>
+
+                      {msg.replies && msg.replies.length > 0 && (
+                        <span className="inline-flex items-center gap-1 text-primary font-medium">
+                          <MessageSquare className="size-3" />
+                          {msg.replies.length} টি উত্তর দেওয়া হয়েছে
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -292,11 +331,11 @@ export default function AdminMessagesPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleOpenDetail(msg)}
+                    onClick={() => router.push(`/dashboard/admin/messages/${msg.id}`)}
                     className="h-8 gap-1.5 text-xs"
                   >
                     <Eye className="size-3.5" />
-                    দেখুন
+                    বিস্তারিত ও উত্তর
                   </Button>
 
                   {!msg.isRead && (
@@ -358,83 +397,6 @@ export default function AdminMessagesPage() {
           </div>
         )}
       </SectionCard>
-
-      {/* Message Detail Modal */}
-      <Dialog
-        open={!!selectedMessage}
-        onOpenChange={(open) => {
-          if (!open) setSelectedMessage(null)
-        }}
-      >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-lg">
-              <Mail className="size-5 text-primary" />
-              মেসেজের বিস্তারিত
-            </DialogTitle>
-            <DialogDescription>
-              প্রেরকের তথ্য ও সম্পূর্ণ বার্তা নিচে দেয়া হলো।
-            </DialogDescription>
-          </DialogHeader>
-
-          {selectedMessage && (
-            <div className="space-y-4 pt-2">
-              <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="text-xs font-medium text-muted-foreground">প্রেরক:</span>
-                    <h4 className="font-semibold text-foreground text-base">
-                      {selectedMessage.fullName}
-                    </h4>
-                    <p className="text-xs text-primary font-mono">{selectedMessage.email}</p>
-                  </div>
-                  <span className="text-[11px] text-muted-foreground">
-                    {new Date(selectedMessage.createdAt).toLocaleString('bn-BD')}
-                  </span>
-                </div>
-
-                <div className="border-t border-border/60 pt-2">
-                  <span className="text-xs font-medium text-muted-foreground">বিষয়:</span>
-                  <p className="font-medium text-foreground text-sm">{selectedMessage.subject}</p>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <span className="text-xs font-medium text-muted-foreground">বার্তা / Message:</span>
-                <div className="rounded-2xl border bg-white p-4 text-sm text-foreground leading-relaxed whitespace-pre-wrap max-h-60 overflow-y-auto">
-                  {selectedMessage.message}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    const mailto = `mailto:${selectedMessage.email}?subject=Re: ${encodeURIComponent(
-                      selectedMessage.subject
-                    )}`
-                    window.open(mailto, '_blank')
-                  }}
-                >
-                  ইমেইলে উত্তর দিন (Reply)
-                </Button>
-
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    setDeletingId(selectedMessage.id)
-                  }}
-                >
-                  <Trash2 className="size-4 mr-1.5" />
-                  মুছে ফেলুন
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
 
       {/* Delete Confirmation Modal */}
       <Dialog

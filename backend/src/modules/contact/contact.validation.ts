@@ -15,6 +15,14 @@ const createContactSchema = z.object({
     }),
 });
 
+const replyContactSchema = z.object({
+  body: z.object({
+    replySubject: z.string().min(1, 'Reply subject is required'),
+    replyBody: z.string().min(1, 'Reply message content is required'),
+  }),
+});
+
 export const ContactValidation = {
   createContactSchema,
+  replyContactSchema,
 };

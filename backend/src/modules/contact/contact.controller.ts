@@ -47,6 +47,9 @@ const getAllContactMessages = catchAsync(async (req, res) => {
   if (req.query.isRead !== undefined) {
     filters.isRead = req.query.isRead === 'true';
   }
+  if (req.query.status) {
+    filters.status = req.query.status;
+  }
 
   const result = await ContactService.getAllContactMessagesFromDb(filters, req.query);
   sendResponse(res, {
@@ -79,6 +82,18 @@ const getSingleContactMessage = catchAsync(async (req, res) => {
   });
 });
 
+const replyToContactMessage = catchAsync(async (req, res) => {
+  const id = req.params.id as string;
+  const adminUser = req.user || {};
+  const result = await ContactService.replyToContactMessageInDb(id, req.body, adminUser);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: 'Reply email sent successfully to user!',
+    data: result,
+  });
+});
+
 const markAsRead = catchAsync(async (req, res) => {
   const id = req.params.id as string;
   const result = await ContactService.markAsReadInDb(id);
@@ -106,6 +121,7 @@ export const ContactController = {
   getAllContactMessages,
   getUnreadCount,
   getSingleContactMessage,
+  replyToContactMessage,
   markAsRead,
   deleteContactMessage,
 };

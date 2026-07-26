@@ -10,6 +10,18 @@ export interface ContactPayload {
   message: string
 }
 
+export interface ServerContactReply {
+  id: string
+  contactMessageId: string
+  senderName: string
+  senderEmail: string
+  replySubject: string
+  replyBody: string
+  createdAt: string
+}
+
+export type ContactMessageStatus = 'PENDING' | 'REPLIED'
+
 export interface ServerContactMessage {
   id: string
   fullName: string
@@ -17,8 +29,11 @@ export interface ServerContactMessage {
   subject: string
   message: string
   isRead: boolean
+  status: ContactMessageStatus
+  repliedAt?: string | null
   createdAt: string
   updatedAt: string
+  replies?: ServerContactReply[]
 }
 
 export interface ContactMessagesResult {
@@ -29,6 +44,11 @@ export interface ContactMessagesResult {
     total: number
     unreadCount: number
   }
+}
+
+export interface ReplyPayload {
+  replySubject: string
+  replyBody: string
 }
 
 // ─── API calls ────────────────────────────────────────────────────────────────
@@ -55,12 +75,14 @@ export async function getContactMessages(params: {
   limit?: number
   searchTerm?: string
   isRead?: boolean
+  status?: ContactMessageStatus
 } = {}): Promise<ContactMessagesResult> {
   const queryParams = new URLSearchParams()
   if (params.page) queryParams.set('page', String(params.page))
   if (params.limit) queryParams.set('limit', String(params.limit))
   if (params.searchTerm) queryParams.set('searchTerm', params.searchTerm)
   if (params.isRead !== undefined) queryParams.set('isRead', String(params.isRead))
+  if (params.status) queryParams.set('status', params.status)
 
   const query = queryParams.toString()
   const res = await apiGet<ServerContactMessage[]>(`/contact${query ? `?${query}` : ''}`)
@@ -84,6 +106,20 @@ export async function getUnreadMessageCount(): Promise<number> {
  */
 export async function getContactMessage(id: string): Promise<ServerContactMessage> {
   const res = await apiGet<ServerContactMessage>(`/contact/${id}`)
+  return res.data
+}
+
+/**
+ * POST /api/contact/:id/reply — ADMIN only.
+ */
+export async function replyToContactMessage(
+  id: string,
+  payload: ReplyPayload
+): Promise<{ message: ServerContactMessage; reply: ServerContactReply }> {
+  const res = await apiPost<{ message: ServerContactMessage; reply: ServerContactReply }>(
+    `/contact/${id}/reply`,
+    payload
+  )
   return res.data
 }
 

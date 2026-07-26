@@ -6,11 +6,34 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding data...');
 
-  // Create an Admin User
   const adminPassword = await bcrypt.hash('admin123', 12);
+
+  // Create primary Admin User (brainforge26@gmail.com)
+  const brainforgeAdmin = await prisma.user.upsert({
+    where: { email: 'brainforge26@gmail.com' },
+    update: {
+      role: 'ADMIN',
+      password: adminPassword,
+    },
+    create: {
+      name: 'System Admin',
+      email: 'brainforge26@gmail.com',
+      password: adminPassword,
+      role: 'ADMIN',
+      adminProfile: {
+        create: {},
+      },
+    },
+  });
+  console.log('Admin user created:', brainforgeAdmin.email);
+
+  // Create fallback Admin User (admin@dohsedu.com)
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@dohsedu.com' },
-    update: {},
+    update: {
+      role: 'ADMIN',
+      password: adminPassword,
+    },
     create: {
       name: 'Super Admin',
       email: 'admin@dohsedu.com',

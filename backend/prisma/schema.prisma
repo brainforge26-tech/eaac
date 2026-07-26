@@ -337,14 +337,33 @@ model LessonProgress {
   @@unique([studentId, lessonId])
 }
 
+enum ContactMessageStatus {
+  PENDING
+  REPLIED
+}
+
 model ContactMessage {
-  id        String   @id @default(uuid())
+  id        String               @id @default(uuid())
   fullName  String
   email     String
   subject   String
   message   String
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isRead    Boolean              @default(false)
+  status    ContactMessageStatus @default(PENDING)
+  repliedAt DateTime?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  replies   ContactReply[]
+}
+
+model ContactReply {
+  id               String         @id @default(uuid())
+  contactMessageId String
+  senderName       String
+  senderEmail      String
+  replySubject     String
+  replyBody        String
+  createdAt        DateTime       @default(now())
+  contactMessage   ContactMessage @relation(fields: [contactMessageId], references: [id], onDelete: Cascade)
 }
 

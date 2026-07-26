@@ -1,7 +1,8 @@
 import prisma from '../../app/shared/prisma';
 import { IContactMessageFilters } from './contact.interface';
-import { sendContactAdminEmail } from '../../app/shared/sendEmail';
+import { sendContactAdminEmail, sendReplyEmailToUser } from '../../app/shared/sendEmail';
 import { sendTelegramNotification } from '../../app/shared/sendTelegram';
+import { ContactMessageStatus } from '@prisma/client';
 
 const createContactMessageInDb = async (payload: {
   fullName?: string;
@@ -19,10 +20,11 @@ const createContactMessageInDb = async (payload: {
       email: payload.email,
       subject: payload.subject,
       message: payload.message,
+      status: ContactMessageStatus.PENDING,
     },
   });
 
-  // Attempt to send Email notification (isolated in try/catch so failure doesn't roll back DB transaction)
+  // Attempt to send Email notification (isolated in try/catch)
   try {
     await sendContactAdminEmail({
       fullName: result.fullName,
@@ -75,6 +77,10 @@ const getAllContactMessagesFromDb = async (
     andConditions.push({ isRead: filters.isRead });
   }
 
+  if (filters.status) {
+    andConditions.push({ status: filters.status });
+  }
+
   const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
   const [result, total, unreadCount] = await Promise.all([
@@ -83,6 +89,11 @@ const getAllContactMessagesFromDb = async (
       skip,
       take: limit,
       orderBy: { createdAt: 'desc' },
+      include: {
+        replies: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
     }),
     prisma.contactMessage.count({ where }),
     prisma.contactMessage.count({ where: { isRead: false } }),
@@ -104,8 +115,76 @@ const getUnreadCountFromDb = async () => {
 const getSingleContactMessageFromDb = async (id: string) => {
   const result = await prisma.contactMessage.findUniqueOrThrow({
     where: { id },
+    include: {
+      replies: {
+        orderBy: { createdAt: 'desc' },
+      },
+    },
   });
+
+  // Automatically mark as read when viewed
+  if (!result.isRead) {
+    await prisma.contactMessage.update({
+      where: { id },
+      data: { isRead: true },
+    });
+    result.isRead = true;
+  }
+
   return result;
+};
+
+const replyToContactMessageInDb = async (
+  id: string,
+  payload: { replySubject: string; replyBody: string },
+  adminUser?: any
+) => {
+  const contactMessage = await prisma.contactMessage.findUniqueOrThrow({
+    where: { id },
+  });
+
+  const senderName = adminUser.name || 'DOHS Coaching Center Admin';
+  const senderEmail = adminUser.email || 'admin@dohsedu.com';
+
+  // 1. Send Email to user via Nodemailer Gmail SMTP
+  await sendReplyEmailToUser({
+    toEmail: contactMessage.email,
+    toName: contactMessage.fullName,
+    replySubject: payload.replySubject,
+    replyHtml: payload.replyBody,
+    adminName: senderName,
+  });
+
+  // 2. Save reply history into PostgreSQL
+  const replyRecord = await prisma.contactReply.create({
+    data: {
+      contactMessageId: id,
+      senderName,
+      senderEmail,
+      replySubject: payload.replySubject,
+      replyBody: payload.replyBody,
+    },
+  });
+
+  // 3. Update ContactMessage status, isRead, and repliedAt timestamp
+  const updatedMessage = await prisma.contactMessage.update({
+    where: { id },
+    data: {
+      status: ContactMessageStatus.REPLIED,
+      isRead: true,
+      repliedAt: new Date(),
+    },
+    include: {
+      replies: {
+        orderBy: { createdAt: 'desc' },
+      },
+    },
+  });
+
+  return {
+    message: updatedMessage,
+    reply: replyRecord,
+  };
 };
 
 const markAsReadInDb = async (id: string) => {
@@ -128,6 +207,7 @@ export const ContactService = {
   getAllContactMessagesFromDb,
   getUnreadCountFromDb,
   getSingleContactMessageFromDb,
+  replyToContactMessageInDb,
   markAsReadInDb,
   deleteContactMessageFromDb,
 };
