@@ -9,14 +9,14 @@ export function FloatingContactWidget() {
 
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '880159148920'
 
-  // Trigger smooth, gentle attention animation every 10 seconds
+  // Trigger smooth, gentle attention animation every 14 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       setIsWiggling(true)
       setTimeout(() => {
         setIsWiggling(false)
-      }, 2000)
-    }, 10000)
+      }, 2500)
+    }, 14000)
 
     return () => clearInterval(interval)
   }, [])
@@ -58,7 +58,7 @@ export function FloatingContactWidget() {
         onClick={handleWhatsAppClick}
         aria-label="Direct WhatsApp Chat"
         title="হোয়াটসঅ্যাপে সরাসরি চ্যাট করুন (0159148920)"
-        className={`relative flex items-center gap-3 rounded-full bg-gradient-to-r from-[#25D366] via-[#128C7E] to-[#075E54] px-4 py-3.5 text-white shadow-[0_10px_30px_rgba(37,211,102,0.45)] border border-emerald-400/40 transition-all duration-700 ease-in-out hover:scale-108 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(37,211,102,0.65)] focus:outline-none cursor-pointer ${
+        className={`relative flex items-center gap-3 rounded-full bg-gradient-to-r from-[#25D366] via-[#128C7E] to-[#075E54] px-4 py-3.5 text-white shadow-[0_10px_30px_rgba(37,211,102,0.45)] border border-emerald-400/40 transition-all duration-1000 ease-in-out hover:scale-108 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(37,211,102,0.65)] focus:outline-none cursor-pointer ${
           isWiggling ? 'scale-110 -translate-y-2 shadow-[0_20px_45px_rgba(37,211,102,0.7)]' : ''
         }`}
       >
@@ -84,7 +84,7 @@ export function FloatingContactWidget() {
         </div>
 
         <span className="text-xs font-bold tracking-wide sm:text-sm text-white drop-shadow-xs">
-          WhatsApp চ্যাট
+          Chat
         </span>
       </button>
     </div>
