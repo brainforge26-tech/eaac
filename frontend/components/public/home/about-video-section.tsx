@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Sparkles, Target, Compass } from 'lucide-react'
+import { Sparkles, Target, Compass, Play } from 'lucide-react'
 import { getHomeSettings, type ServerHomeSettings } from '@/serverdata/home-settings'
 
 /**
@@ -90,7 +90,7 @@ export function AboutVideoSection() {
       <div className="pointer-events-none absolute -left-20 top-1/4 size-80 rounded-full bg-primary/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-20 bottom-1/4 size-80 rounded-full bg-blue-500/15 blur-3xl" />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+      <div className="w-[90%] max-w-[90%] mx-auto px-2 sm:px-4">
         {/* Equal 50/50 Desktop 6-Col & 6-Col Grid with Full Height Stretch */}
         <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
           
@@ -170,10 +170,10 @@ export function AboutVideoSection() {
                     className="h-full w-full border-0 rounded-3xl"
                   />
                 ) : (
-                  /* Pure Custom Thumbnail Cover without Any Play/Pause Icon */
+                  /* Custom Thumbnail Cover with Dead-Center Play Button Overlay */
                   <div
                     onClick={togglePlay}
-                    className="relative h-full w-full cursor-pointer group flex items-center justify-center overflow-hidden rounded-3xl"
+                    className="relative h-full w-full cursor-pointer group overflow-hidden rounded-3xl"
                   >
                     {thumbnailUrl ? (
                       <img
@@ -184,6 +184,15 @@ export function AboutVideoSection() {
                     ) : (
                       <div className="h-full w-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" />
                     )}
+
+                    {/* Dark Vignette Overlay */}
+                    <div className="absolute inset-0 bg-black/30 transition-opacity group-hover:bg-black/20" />
+
+                    {/* Dead-Centered Glowing Play Icon Button */}
+                    <div className="absolute inset-0 m-auto z-20 flex size-16 sm:size-20 items-center justify-center rounded-full bg-primary text-white shadow-[0_10px_35px_rgba(37,99,235,0.65)] transition-all duration-300 group-hover:scale-115 group-hover:bg-primary/90 pointer-events-none">
+                      <span className="absolute -inset-2 rounded-full bg-primary/40 animate-ping" />
+                      <Play className="size-7 sm:size-8 fill-current translate-x-0.5" />
+                    </div>
                   </div>
                 )}
               </div>
