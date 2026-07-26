@@ -80,7 +80,7 @@ export function ContactForm({ defaultName = '', defaultEmail = '' }: ContactForm
                 <Input
                   id="cf-email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="সঠিক ইমেইল দিন"
                   {...register('email')}
                 />
                 {errors.email && (

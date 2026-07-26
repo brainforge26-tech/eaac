@@ -154,7 +154,7 @@ export function FloatingContactWidget() {
                 <Input
                   id="fw-email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="সঠিক ইমেইল দিন"
                   {...register('email')}
                   className="h-10 text-sm"
                 />
