@@ -2,7 +2,7 @@ import { CourseLevel } from '@prisma/client';
 
 export interface ICourse {
   title: string;
-  slug: string;
+  slug?: string;
   category: string;
   description: string;
   duration: string;
@@ -12,6 +12,7 @@ export interface ICourse {
   seats: number;
   rating?: number;
   popular?: boolean;
+  teacherId?: string | null;
 }
 
 export interface ICourseFilters {

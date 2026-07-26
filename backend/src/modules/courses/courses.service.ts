@@ -2,9 +2,44 @@ import prisma from '../../app/shared/prisma';
 import { ICourse, ICourseFilters } from './courses.interface';
 import { courseSearchableFields } from './courses.constant';
 
+function generateSlug(title: string): string {
+  let slug = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  if (!slug) {
+    slug = `course-${Date.now().toString(36)}`;
+  }
+  return slug;
+}
+
 const createCourseInDb = async (payload: ICourse) => {
+  const data: any = { ...payload };
+
+  // Handle teacherId: remove if empty string or null
+  if (!data.teacherId || (typeof data.teacherId === 'string' && data.teacherId.trim() === '')) {
+    delete data.teacherId;
+  }
+
+  // Ensure valid slug
+  if (!data.slug || (typeof data.slug === 'string' && data.slug.trim() === '')) {
+    data.slug = generateSlug(data.title || 'course');
+  }
+
+  // Ensure slug uniqueness
+  let baseSlug = data.slug;
+  let slug = baseSlug;
+  let count = 1;
+  while (await prisma.course.findUnique({ where: { slug } })) {
+    slug = `${baseSlug}-${count++}`;
+  }
+  data.slug = slug;
+
   const result = await prisma.course.create({
-    data: payload,
+    data,
   });
   return result;
 };
@@ -73,9 +108,35 @@ const getSingleCourseFromDb = async (id: string) => {
 };
 
 const updateCourseInDb = async (id: string, payload: Partial<ICourse>) => {
+  const data: any = { ...payload };
+
+  if (data.teacherId !== undefined && (!data.teacherId || (typeof data.teacherId === 'string' && data.teacherId.trim() === ''))) {
+    data.teacherId = null;
+  }
+
+  if (data.slug !== undefined && (!data.slug || (typeof data.slug === 'string' && data.slug.trim() === ''))) {
+    if (data.title) {
+      data.slug = generateSlug(data.title);
+    } else {
+      delete data.slug;
+    }
+  }
+
+  if (data.slug) {
+    let baseSlug = data.slug;
+    let slug = baseSlug;
+    let count = 1;
+    while (true) {
+      const existing = await prisma.course.findUnique({ where: { slug } });
+      if (!existing || existing.id === id) break;
+      slug = `${baseSlug}-${count++}`;
+    }
+    data.slug = slug;
+  }
+
   const result = await prisma.course.update({
     where: { id },
-    data: payload,
+    data,
   });
   return result;
 };

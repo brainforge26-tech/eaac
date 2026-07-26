@@ -21,6 +21,22 @@ const globalErrorHandler = (
     });
   }
 
+  // Prisma unique constraint or reference errors → 400 Bad Request
+  if (err?.code === 'P2002') {
+    const target = Array.isArray(err.meta?.target) ? err.meta.target.join(', ') : 'field';
+    return res.status(httpStatus.BAD_REQUEST).json({
+      success: false,
+      message: `A record with this ${target} already exists.`,
+    });
+  }
+
+  if (err?.code === 'P2003') {
+    return res.status(httpStatus.BAD_REQUEST).json({
+      success: false,
+      message: 'Invalid reference ID provided for a related record.',
+    });
+  }
+
   // Use the statusCode from ApiError if available, otherwise default to 500
   const statusCode =
     err instanceof ApiError

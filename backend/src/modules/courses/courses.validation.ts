@@ -4,32 +4,34 @@ import { CourseLevel } from '@prisma/client';
 const createCourseSchema = z.object({
   body: z.object({
     title: z.string().min(1, 'Title is required'),
-    slug: z.string().min(1, 'Slug is required'),
+    slug: z.string().optional(),
     category: z.string().min(1, 'Category is required'),
     description: z.string().min(1, 'Description is required'),
     duration: z.string().min(1, 'Duration is required'),
-    price: z.number().nonnegative('Price must be non-negative'),
+    price: z.preprocess((val) => Number(val), z.number().nonnegative('Price must be non-negative')),
     level: z.nativeEnum(CourseLevel).default(CourseLevel.Beginner),
-    icon: z.string().optional(),
-    seats: z.number().int().positive().default(30),
+    icon: z.string().optional().nullable(),
+    seats: z.preprocess((val) => (val === undefined || val === null || val === '' ? 30 : Number(val)), z.number().int().positive().default(30)),
     rating: z.number().min(0).max(5).optional(),
     popular: z.boolean().optional(),
+    teacherId: z.string().optional().nullable(),
   }),
 });
 
 const updateCourseSchema = z.object({
   body: z.object({
     title: z.string().min(1).optional(),
-    slug: z.string().min(1).optional(),
+    slug: z.string().optional(),
     category: z.string().min(1).optional(),
     description: z.string().min(1).optional(),
     duration: z.string().min(1).optional(),
-    price: z.number().nonnegative().optional(),
+    price: z.preprocess((val) => (val === undefined || val === null || val === '' ? undefined : Number(val)), z.number().nonnegative().optional()),
     level: z.nativeEnum(CourseLevel).optional(),
-    icon: z.string().optional(),
-    seats: z.number().int().positive().optional(),
+    icon: z.string().optional().nullable(),
+    seats: z.preprocess((val) => (val === undefined || val === null || val === '' ? undefined : Number(val)), z.number().int().positive().optional()),
     rating: z.number().min(0).max(5).optional(),
     popular: z.boolean().optional(),
+    teacherId: z.string().optional().nullable(),
   }),
 });
 

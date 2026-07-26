@@ -38,7 +38,7 @@ export interface CoursesResult {
 
 export interface CreateCoursePayload {
   title: string
-  slug: string
+  slug?: string
   category: string
   description: string
   duration: string

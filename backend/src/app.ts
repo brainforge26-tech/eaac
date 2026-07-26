@@ -12,22 +12,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors({ 
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-
-    // Production domains are always allowed
-    if (origin.endsWith('.vercel.app') || origin.endsWith('dohsedu.com')) {
-      return callback(null, true);
+    if (origin.startsWith('http://localhost:') || 
+        origin.endsWith('.vercel.app') || 
+        origin.endsWith('dohsedu.com')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
     }
-
-    // Localhost / Local IPs are only allowed outside of production
-    if (process.env.NODE_ENV !== 'production') {
-      if (origin.startsWith('http://localhost:') || 
-          origin.startsWith('http://127.0.0.1:') ||
-          origin.startsWith('http://172.')) {
-        return callback(null, true);
-      }
-    }
-
-    callback(new Error('Not allowed by CORS'));
   }, 
   credentials: true 
 }));

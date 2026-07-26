@@ -9,8 +9,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 
-import { getCourses } from '@/services'
-import { updateCourse, type ServerCourse } from '@/serverdata/courses'
+import { getCourse, updateCourse, type ServerCourse } from '@/serverdata/courses'
 import { SectionCard } from '@/components/dashboard/section-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,18 +31,19 @@ const editSchema = z.object({
 type EditFormValues = z.infer<typeof editSchema>
 
 function slugify(text: string) {
-  return text
+  const slug = text
     .toLowerCase()
     .trim()
     .replace(/[^\w\s-]/g, '')
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '')
+  return slug || `course-${Date.now().toString(36)}`
 }
 
 export default function AdminCourseEditPage() {
   const params = useParams()
   const router = useRouter()
-  const courseId = params?.id as string
+  const courseId = typeof params?.id === 'string' ? params.id : ''
 
   const [course, setCourse] = useState<ServerCourse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -62,9 +62,8 @@ export default function AdminCourseEditPage() {
   useEffect(() => {
     if (!courseId) return
     setLoading(true)
-    getCourses({ limit: 100 })
-      .then((courses) => {
-        const found = courses.find((c) => c.id === courseId)
+    getCourse(courseId)
+      .then((found) => {
         if (!found) {
           setError('Course not found')
           return

@@ -208,12 +208,13 @@ const courseSchema = z.object({
 type CourseFormValues = z.infer<typeof courseSchema>
 
 function slugify(text: string) {
-  return text
+  const slug = text
     .toLowerCase()
     .trim()
     .replace(/[^\w\s-]/g, '')
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '')
+  return slug || `course-${Date.now().toString(36)}`
 }
 
 export function CourseRegistrationForm() {
