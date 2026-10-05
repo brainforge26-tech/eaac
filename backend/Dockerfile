@@ -8,7 +8,7 @@ RUN npm install --legacy-peer-deps
 
 COPY . .
 RUN npx prisma generate
-RUN npm run build
+RUN npx tsc
 
 FROM node:20-alpine AS runner
 WORKDIR /app
