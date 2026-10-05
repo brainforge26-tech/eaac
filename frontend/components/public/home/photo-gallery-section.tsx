@@ -33,6 +33,9 @@ export function PhotoGallerySection() {
         })
 
         setPhotos(result.data)
+      } catch (err) {
+        console.error('Failed to load photo gallery:', err)
+        setPhotos([])
       } finally {
         setLoading(false)
       }
