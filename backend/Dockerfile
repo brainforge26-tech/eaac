@@ -16,7 +16,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY package*.json ./
-RUN npm install --only=production --legacy-peer-deps
+RUN npm install --only=production --ignore-scripts --legacy-peer-deps
 
 COPY prisma ./prisma/
 RUN npx prisma generate
