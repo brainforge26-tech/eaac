@@ -12,15 +12,20 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors({ 
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    if (origin.startsWith('http://localhost:') || 
-        origin.endsWith('.vercel.app') || 
-        origin.endsWith('dohsedu.com')) {
+    if (
+      origin.startsWith('http://localhost') ||
+      origin.startsWith('https://localhost') ||
+      origin.startsWith('capacitor://') ||
+      origin.startsWith('ionic://') ||
+      origin.endsWith('.vercel.app') ||
+      origin.endsWith('dohsedu.com')
+    ) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
     }
-  }, 
-  credentials: true 
+  },
+  credentials: true
 }));
 
 

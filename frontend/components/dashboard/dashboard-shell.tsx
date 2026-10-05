@@ -68,6 +68,8 @@ const navConfig: Record<Role, { label: string; href: string; icon: typeof Layout
   ],
 }
 
+import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
+
 interface DashboardShellProps {
   children: React.ReactNode
 }
@@ -267,7 +269,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 lg:pb-8">{children}</main>
+        <MobileBottomNav />
       </div>
     </div>
   )

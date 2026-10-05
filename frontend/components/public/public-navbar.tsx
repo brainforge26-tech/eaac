@@ -77,8 +77,14 @@ export function PublicNavbar() {
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
             render={
-              <Button variant="outline" size="icon" className="md:hidden" aria-label="Open menu">
-                <Menu />
+              <Button variant="ghost" size="icon" className="md:hidden flex size-10 items-center justify-center rounded-2xl border border-[#146373]/20 bg-[#EAF2F4] text-[#146373] hover:bg-[#146373] hover:text-white transition-all shadow-xs p-2" aria-label="Open menu">
+                {/* 4-Dot Grid System Icon */}
+                <div className="grid grid-cols-2 gap-1 size-4">
+                  <span className="size-1.5 rounded-full bg-current" />
+                  <span className="size-1.5 rounded-full bg-current" />
+                  <span className="size-1.5 rounded-full bg-current" />
+                  <span className="size-1.5 rounded-full bg-current" />
+                </div>
               </Button>
             }
           />

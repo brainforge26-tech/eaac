@@ -6,6 +6,9 @@ import { Providers } from '@/components/providers'
 import './globals.css'
 import MouseFollower from '@/components/MouseFollower'
 import { FloatingContactWidget } from '@/components/public/floating-contact-widget'
+import { AnimatedAppSplash } from '@/components/mobile/AnimatedAppSplash'
+import { MobileNativeInitializer } from '@/components/mobile/MobileNativeInitializer'
+import { OfflineBanner } from '@/components/mobile/OfflineBanner'
 
 export const metadata: Metadata = {
   title: 'DOHS Coaching Center — Management System',
@@ -24,7 +27,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#2563EB',
+  themeColor: '#146373',
 }
 
 export default function RootLayout({
@@ -41,6 +44,9 @@ export default function RootLayout({
         <MouseFollower />
 
         <Providers>
+          <AnimatedAppSplash />
+          <MobileNativeInitializer />
+          <OfflineBanner />
           {children}
           <FloatingContactWidget />
         </Providers>

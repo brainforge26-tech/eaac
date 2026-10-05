@@ -41,7 +41,7 @@ export function EnrollButton({ course }: EnrollButtonProps) {
   if (!user && !authLoading) {
     return (
       <Button
-        render={<Link href={`/login?redirect=/courses/${course.slug}`} />}
+        render={<Link href={`/login?redirect=${encodeURIComponent(`/courses/course?slug=${course.slug}`)}`} />}
         className="w-full"
       >
         Login to Enroll
@@ -85,7 +85,7 @@ export function EnrollButton({ course }: EnrollButtonProps) {
   return (
     <Button
       className="w-full"
-      onClick={() => router.push(`/courses/${course.slug}/enroll`)}
+      onClick={() => router.push(`/courses/course/enroll?slug=${course.slug}`)}
     >
       Enroll Now — {new Intl.NumberFormat('en-US').format(course.price)}৳
     </Button>

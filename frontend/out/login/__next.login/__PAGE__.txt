@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:"$Sreact.suspense"
+3:I[95122,["/_next/static/chunks/0-9fuiofwg~u~.js","/_next/static/chunks/0~zccwm3lhu_r.js","/_next/static/chunks/0h987031tobb8.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0pvj8j.h784-w.js","/_next/static/chunks/0on7j8oi5en8..js","/_next/static/chunks/0~paak.ywznq7.js","/_next/static/chunks/0fzmfcb04fnau.js","/_next/static/chunks/0e~2kblp_l3tu.js"],"LoginPage"]
+4:I[97367,["/_next/static/chunks/0-9fuiofwg~u~.js","/_next/static/chunks/0~zccwm3lhu_r.js","/_next/static/chunks/0h987031tobb8.js","/_next/static/chunks/0d3shmwh5_nmn.js","/_next/static/chunks/0pvj8j.h784-w.js","/_next/static/chunks/0on7j8oi5en8..js"],"OutletBoundary"]
+0:{"rsc":["$","$1","c",{"children":[["$","$2",null,{"fallback":["$","div",null,{"className":"flex min-h-[calc(100vh-4rem)] items-center justify-center","children":"Loading login…"}],"children":["$","$L3",null,{}]}],[["$","script","script-0",{"src":"/_next/static/chunks/0~paak.ywznq7.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/0fzmfcb04fnau.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/0e~2kblp_l3tu.js","async":true}]],["$","$L4",null,{"children":["$","$2",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"DMcIO3xBfvOvA3RXR8NKN"}
+5:null

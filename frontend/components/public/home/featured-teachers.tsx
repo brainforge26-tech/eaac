@@ -47,7 +47,7 @@ export function FeaturedTeachers() {
         />
 
         {loading && (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-56 animate-pulse rounded-2xl bg-muted" />
             ))}
@@ -63,7 +63,7 @@ export function FeaturedTeachers() {
         )}
 
         {!loading && !error && teachers.length > 0 && (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {teachers.map((teacher) => (
               <TeacherCard key={teacher.id} teacher={toCardTeacher(teacher)} />
             ))}

@@ -1,4 +1,5 @@
 import { HeroSection } from "@/components/public/home/hero-section"
+import { MobileAppShortcutGrid } from "@/components/mobile/MobileAppShortcutGrid"
 import { PopularCourses } from "@/components/public/home/popular-courses"
 import { AboutVideoSection } from "@/components/public/home/about-video-section"
 import { WhyChooseUs } from "@/components/public/home/why-choose-us"
@@ -12,6 +13,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <MobileAppShortcutGrid />
       <PopularCourses />
       <AboutVideoSection />
       <WhyChooseUs />
