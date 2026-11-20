@@ -9,6 +9,7 @@ RUN npm install --legacy-peer-deps
 COPY . .
 RUN npx prisma generate
 RUN npx tsc
+RUN npx tsc prisma/seed.ts --outDir ./dist/prisma --esModuleInterop --module commonjs --target es2016
 
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -25,4 +26,4 @@ COPY --from=builder /app/dist ./dist
 
 EXPOSE 5000
 
-CMD ["sh", "-c", "npx prisma db push --accept-data-loss && npx prisma db seed && node dist/server.js"]
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss && node dist/prisma/seed.js && node dist/server.js"]
