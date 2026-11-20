@@ -184,7 +184,7 @@ export default function AdminHomeSettingsPage() {
                     id="about-title"
                     value={aboutTitle}
                     onChange={(e) => setAboutTitle(e.target.value)}
-                    placeholder="যেমন: আমাদের সম্পর্কে — ডিওএইচএস কোচিং সেন্টার"
+                    placeholder="যেমন: আমাদের সম্পর্কে — শিখন একাডেমি"
                     required
                   />
                 </div>

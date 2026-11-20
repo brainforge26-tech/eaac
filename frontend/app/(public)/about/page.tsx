@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে",
   description:
-    "DOHS Coaching Center সম্পর্কে জানুন—আমাদের লক্ষ্য, দৃষ্টিভঙ্গি এবং শিক্ষার্থীদের সাফল্যের প্রতি আমাদের অঙ্গীকার।",
+    "Sikhon Academy সম্পর্কে জানুন—আমাদের লক্ষ্য, দৃষ্টিভঙ্গি এবং শিক্ষার্থীদের সাফল্যের প্রতি আমাদের অঙ্গীকার।",
 };
 
 const values = [
@@ -80,7 +80,7 @@ export default function AboutPage() {
             </h2>
 
             <p className="leading-relaxed text-[#5b6b7a]">
-              DOHS Coaching Center-এ আমরা অভিজ্ঞ শিক্ষকবৃন্দ, সহায়ক
+              Sikhon Academy-এ আমরা অভিজ্ঞ শিক্ষকবৃন্দ, সহায়ক
               শিক্ষার পরিবেশ এবং ফলাফলভিত্তিক শিক্ষাদান পদ্ধতির মাধ্যমে প্রতিটি
               শিক্ষার্থীকে একাডেমিক ও ব্যক্তিগত জীবনে সফল হতে সহায়তা করি।
             </p>

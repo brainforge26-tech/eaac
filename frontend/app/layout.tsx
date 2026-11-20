@@ -11,9 +11,9 @@ import { MobileNativeInitializer } from '@/components/mobile/MobileNativeInitial
 import { OfflineBanner } from '@/components/mobile/OfflineBanner'
 
 export const metadata: Metadata = {
-  title: 'DOHS Coaching Center — Management System',
+  title: 'Sikhon Academy — Management System',
   description:
-    'A modern coaching center management platform for admins, teachers, and students. Manage courses, enrollments, notices, and more.',
+    'A modern coaching & education management platform for Sikhon Academy. Manage courses, enrollments, notices, and more.',
   generator: 'v0.app',
   icons: {
     icon: [

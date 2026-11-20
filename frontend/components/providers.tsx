@@ -4,6 +4,7 @@ import * as React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider } from '@/hooks/use-auth'
+import { BrandingProvider } from '@/hooks/use-branding'
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = React.useState(
@@ -21,9 +22,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={client}>
-      <AuthProvider>
-        <TooltipProvider>{children}</TooltipProvider>
-      </AuthProvider>
+      <BrandingProvider>
+        <AuthProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </AuthProvider>
+      </BrandingProvider>
     </QueryClientProvider>
   )
 }

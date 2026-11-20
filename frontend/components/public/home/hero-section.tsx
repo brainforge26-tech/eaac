@@ -470,7 +470,7 @@ export function HeroSection() {
 
               src="/st.png"
 
-              alt="DOHS Coaching Center"
+              alt="Sikhon Academy"
 
               width={700}
 

@@ -17,6 +17,7 @@ import {
   Mail,
   Menu,
   ShieldCheck,
+  Sliders,
   Star,
   UserCircle2,
   Users,
@@ -27,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { useAuth } from '@/hooks/use-auth'
+import { useBranding } from '@/hooks/use-branding'
 import type { Role } from '@/types'
 
 const navConfig: Record<Role, { label: string; href: string; icon: typeof LayoutGrid }[]> = {
@@ -45,6 +47,7 @@ const navConfig: Record<Role, { label: string; href: string; icon: typeof Layout
     { label: 'টেস্টিমনিয়ালস', href: '/dashboard/admin/reviews', icon: Star },
     { label: 'কোর্স রিভিউ', href: '/dashboard/admin/course-reviews', icon: Star },
     { label: 'হোম সেটিংস', href: '/dashboard/admin/home-settings', icon: Video },
+    { label: 'ব্র্যান্ডিং সেটিংস', href: '/dashboard/admin/branding-settings', icon: Sliders },
     { label: 'প্রোফাইল', href: '/dashboard/admin/profile', icon: UserCircle2 },
   ],
   teacher: [
@@ -78,6 +81,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { user, loading, logout } = useAuth()
+  const { branding } = useBranding()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -88,6 +92,41 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   const role = (pathname.split('/')[2] as Role | undefined) ?? 'student'
   const links = navConfig[role] ?? navConfig.student
+
+  const renderBrandHeader = () => (
+    branding.logoUrl ? (
+      <div className="flex items-center gap-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={branding.logoUrl}
+          alt={branding.siteName}
+          className="h-9 w-auto max-w-[130px] rounded-lg object-contain bg-white/10 p-1"
+        />
+        <div className="min-w-0">
+          <p className="font-display text-sm font-semibold leading-tight truncate">
+            {branding.siteName}
+          </p>
+          <p className="text-[11px] text-white/60 truncate">
+            {branding.tagline || 'ম্যানেজমেন্ট'}
+          </p>
+        </div>
+      </div>
+    ) : (
+      <div className="flex items-center gap-3">
+        <div className="flex size-9 items-center justify-center rounded-xl bg-white/15">
+          <ShieldCheck className="size-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="font-display text-base font-semibold leading-tight truncate">
+            {branding.siteName || 'Sikhon Academy'}
+          </p>
+          <p className="text-xs text-white/60 truncate">
+            {branding.tagline || 'কোচিং ও একাডেমি'}
+          </p>
+        </div>
+      </div>
+    )
+  )
 
   if (loading || !user) {
     return (
@@ -113,17 +152,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
           className="w-72 max-w-[85vw] border-0 bg-[linear-gradient(180deg,#2f3fa8_0%,#1f2c85_100%)] p-0 text-white"
         >
           <div className="flex h-full flex-col px-4 py-6">
-            <div className="mb-6 flex items-center gap-3 px-2 shrink-0">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-white/15">
-                <ShieldCheck className="size-5" />
-              </div>
-
-              <div>
-                <p className="font-display text-base font-semibold leading-tight">
-                  DOHS
-                </p>
-                <p className="text-xs text-white/60">কোচিং সেন্টার</p>
-              </div>
+            <div className="mb-6 px-2 shrink-0">
+              {renderBrandHeader()}
             </div>
 
             {/* Scrollable Navigation List */}
@@ -170,17 +200,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
       {/* Desktop Fixed Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col bg-[linear-gradient(180deg,#2f3fa8_0%,#1f2c85_100%)] px-4 py-6 text-white lg:flex">
-        <div className="mb-6 flex items-center gap-3 px-2 shrink-0">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-white/15">
-            <ShieldCheck className="size-5" />
-          </div>
-
-          <div>
-            <p className="font-display text-base font-semibold leading-tight">
-              DOHS
-            </p>
-            <p className="text-xs text-white/60">কোচিং সেন্টার</p>
-          </div>
+        <div className="mb-6 px-2 shrink-0">
+          {renderBrandHeader()}
         </div>
 
         {/* Scrollable Nav with slim scrollbar */}

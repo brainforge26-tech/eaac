@@ -20,6 +20,7 @@ import { SectionRoutes } from '../../modules/section/section.routes';
 import { LessonRoutes } from '../../modules/lesson/lesson.routes';
 import { LessonProgressRoutes } from '../../modules/lessonProgress/lessonProgress.routes';
 import { HomeSettingsRoutes } from '../../modules/homeSettings/homeSettings.route';
+import { BrandingSettingsRoutes } from '../../modules/brandingSettings/brandingSettings.route';
 
 const router = express.Router();
 
@@ -46,6 +47,7 @@ const moduleRoutes = [
   { path: '/lessons', route: LessonRoutes },
   { path: '/lesson-progress', route: LessonProgressRoutes },
   { path: '/home-settings', route: HomeSettingsRoutes },
+  { path: '/branding-settings', route: BrandingSettingsRoutes },
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

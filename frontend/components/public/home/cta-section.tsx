@@ -13,7 +13,7 @@ export function CtaSection() {
             </h2>
 
             <p className="text-pretty text-white/85 md:text-lg">
-              DOHS Coaching Center-এর সাথে যুক্ত হয়ে হাজারো
+              Sikhon Academy-এর সাথে যুক্ত হয়ে হাজারো
               সফল শিক্ষার্থীর কাতারে সামিল হন। আজই নিবন্ধন করুন এবং আপনার
               উজ্জ্বল ভবিষ্যতের প্রথম পদক্ষেপ নিন।
             </p>

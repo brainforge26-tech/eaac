@@ -1,6 +1,9 @@
+'use client'
+
 import Link from 'next/link'
 import { Badge, Globe, Mail, MapPin, Phone, Send, Share } from 'lucide-react'
 import { Logo } from '@/components/shared/logo'
+import { useBranding } from '@/hooks/use-branding'
 
 const quickLinks = [
   { href: '/about', label: 'About Us' },
@@ -18,15 +21,17 @@ const socials = [
 ]
 
 export function PublicFooter() {
+  const { branding } = useBranding()
+  const siteName = branding.siteName || 'Sikhon Academy'
+
   return (
     <footer className="border-t border-border bg-[#010F3F]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-4">
-            <Logo />
+            <Logo inverted={true} />
             <p className="max-w-xs text-sm leading-relaxed text-[#8FA2B8]">
-              Empowering students with quality education, experienced teachers, and a nurturing
-              environment for a brighter future.
+              {branding.tagline || 'Empowering students with quality education, experienced teachers, and a nurturing environment for a brighter future.'}
             </p>
             <div className="flex items-center gap-2">
               {socials.map(({ icon: Icon, label }) => (
@@ -73,7 +78,7 @@ export function PublicFooter() {
             <ul className="flex flex-col gap-3 text-sm text-[#8FA2B8]">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-[#F9801D]" />
-                বাড়ি নং ৩১৫, রোড নং ১৩, সাভার DOHS, সাভার
+                বাড়ি নং ৩১৫, রোড নং ১৩, সাভার, ঢাকা
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="size-4 shrink-0 text-[#F9801D]" />
@@ -89,7 +94,7 @@ export function PublicFooter() {
 
     <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm text-[#8FA2B8] sm:flex-row">
   <p>
-    &copy; {new Date().getFullYear()} DOHS Coaching Center. সর্বস্বত্ব সংরক্ষিত।
+    &copy; {new Date().getFullYear()} {siteName}. সর্বস্বত্ব সংরক্ষিত।
   </p>
 
   <p>

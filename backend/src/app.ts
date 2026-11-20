@@ -34,7 +34,7 @@ app.use(cookeParser());
 
 app.get('/', (req: Request, res: Response) => {
   res.send({
-    message: 'Coaching Center server is Running',
+    message: 'Sikhon Academy server is Running',
   });
 });
 

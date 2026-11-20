@@ -7,14 +7,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "যোগাযোগ",
   description:
-    "Exellence Academy-এর সাথে যোগাযোগ করুন। আমরা আপনাকে সহায়তা করতে সর্বদা প্রস্তুত।",
+    "Sikhon Academy-এর সাথে যোগাযোগ করুন। আমরা আপনাকে সহায়তা করতে সর্বদা প্রস্তুত।",
 };
 
 const info = [
   {
     icon: MapPinIcon,
     label: "ঠিকানা",
-    value: "বাড়ি নং ৩১৫, রোড নং ১৩, সাভার DOHS, সাভার",
+    value: "বাড়ি নং ৩১৫, রোড নং ১৩, সাভার, ঢাকা",
   },
   {
     icon: PhoneIcon,
