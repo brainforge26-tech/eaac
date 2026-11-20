@@ -143,8 +143,8 @@ const replyToContactMessageInDb = async (
     where: { id },
   });
 
-  const senderName = adminUser?.name || 'DOHS Coaching Center Admin';
-  const senderEmail = adminUser?.email || 'admin@dohsedu.com';
+  const senderName = adminUser?.name || 'Shikhon Academy Admin';
+  const senderEmail = adminUser?.email || 'admin@shikhonacademy.com';
 
   // Send Email reply
   await sendReplyEmailToUser({

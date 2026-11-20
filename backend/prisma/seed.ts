@@ -27,16 +27,16 @@ async function main() {
   });
   console.log('Admin user created:', brainforgeAdmin.email);
 
-  // Create fallback Admin User (admin@dohsedu.com)
+  // Create fallback Admin User (admin@shikhonacademy.com)
   const adminUser = await prisma.user.upsert({
-    where: { email: 'admin@dohsedu.com' },
+    where: { email: 'admin@shikhonacademy.com' },
     update: {
       role: 'ADMIN',
       password: adminPassword,
     },
     create: {
       name: 'Super Admin',
-      email: 'admin@dohsedu.com',
+      email: 'admin@shikhonacademy.com',
       password: adminPassword,
       role: 'ADMIN',
       adminProfile: {
@@ -49,11 +49,11 @@ async function main() {
   // Create a Student User
   const studentPassword = await bcrypt.hash('student123', 12);
   const studentUser = await prisma.user.upsert({
-    where: { email: 'student@dohsedu.com' },
+    where: { email: 'student@shikhonacademy.com' },
     update: {},
     create: {
       name: 'Test Student',
-      email: 'student@dohsedu.com',
+      email: 'student@shikhonacademy.com',
       password: studentPassword,
       role: 'STUDENT',
       studentProfile: {

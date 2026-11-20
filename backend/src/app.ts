@@ -18,7 +18,8 @@ app.use(cors({
       origin.startsWith('capacitor://') ||
       origin.startsWith('ionic://') ||
       origin.endsWith('.vercel.app') ||
-      origin.endsWith('dohsedu.com')
+      origin.endsWith('dohsedu.com') ||
+      origin.endsWith('shikhonacademy.com')
     ) {
       callback(null, true);
     } else {

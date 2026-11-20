@@ -38,7 +38,7 @@ services:
       REFRESH_TOEKN_EXPIRES_IN: 30d
       RESET_PASS_TOKEN: ${RESET_PASS_TOKEN:-dsfqgq34yterghkgbhsdfogh45ty234thlkjvjbhsdfokvghqt2437t3ou7tqnvasdfg}
       RESET_PASS_TOKEN_EXPIRES_IN: 5m
-      RESET_PASSWORD_LINK: https://dohsedu.com/reset-password
+      RESET_PASSWORD_LINK: https://shikhonacademy.com/reset-password
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-z80cuap2}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-717959968257737}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-uYqRqnOlJ8ZWHurfAyp3EHcrMXc}
@@ -55,7 +55,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: https://api.dohsedu.com/api
+        NEXT_PUBLIC_API_URL: https://api.shikhonacademy.com/api
         NEXT_PUBLIC_WHATSAPP_NUMBER: 8801306031982
     container_name: eaac_frontend
     restart: always

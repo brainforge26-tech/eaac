@@ -11,7 +11,7 @@ const cookieOptions = {
   secure: isProduction,
   sameSite: isProduction ? ('none' as const) : ('lax' as const),
   path: '/',
-  ...(isProduction && { domain: '.dohsedu.com' })
+  ...(isProduction && { domain: process.env.COOKIE_DOMAIN || '.shikhonacademy.com' })
 };
 
 const registerUser = catchAsync(async (req, res) => {
