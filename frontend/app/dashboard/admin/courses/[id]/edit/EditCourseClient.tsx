@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, BookOpen, Save, Video } from 'lucide-react'
 import { useForm, Controller } from 'react-hook-form'
@@ -45,8 +45,11 @@ function slugify(text: string) {
 
 export default function EditCourseClient() {
   const params = useParams()
+  const searchParams = useSearchParams()
   const router = useRouter()
-  const courseId = typeof params?.id === 'string' ? params.id : ''
+  const paramId = typeof params?.id === 'string' ? params.id : ''
+  const queryId = searchParams?.get('id') ?? ''
+  const courseId = (paramId && paramId !== '1' ? paramId : queryId) || paramId
 
   const [course, setCourse] = useState<ServerCourse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -153,7 +156,7 @@ export default function EditCourseClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button render={<Link href={`/dashboard/teacher/courses/${course.id}/curriculum`} />} className="gap-2">
+            <Button render={<Link href={`/dashboard/teacher/courses/1/curriculum?id=${course.id}`} />} className="gap-2">
               <Video className="h-4 w-4" />
               <span>Upload / Manage Videos & PDFs</span>
             </Button>

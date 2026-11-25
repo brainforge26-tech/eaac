@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import EditCourseClient from './EditCourseClient'
 
 export function generateStaticParams() {
@@ -5,5 +6,9 @@ export function generateStaticParams() {
 }
 
 export default function AdminCourseEditPage() {
-  return <EditCourseClient />
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading course editor…</div>}>
+      <EditCourseClient />
+    </Suspense>
+  )
 }

@@ -125,7 +125,7 @@ export default function AdminCoursesPage() {
                 accessor: (row) => (
                   <div className="flex items-center gap-1.5">
                     <Button
-                      render={<Link href={`/dashboard/teacher/courses/${row.id}/curriculum`} />}
+                      render={<Link href={`/dashboard/teacher/courses/1/curriculum?id=${row.id}`} />}
                       size="sm"
                       variant="outline"
                       className="h-7 px-2 text-xs border-primary/30 text-primary hover:bg-primary/10"
@@ -148,7 +148,7 @@ export default function AdminCoursesPage() {
                       )}
                     </Button>
                     <Button
-                      render={<Link href={`/dashboard/admin/courses/${row.id}/edit`} />}
+                      render={<Link href={`/dashboard/admin/courses/1/edit?id=${row.id}`} />}
                       size="sm"
                       variant="outline"
                       className="h-7 px-2 text-xs"

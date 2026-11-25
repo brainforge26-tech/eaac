@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   getSectionsByCourse,
@@ -61,7 +61,10 @@ function formatDuration(seconds?: number | null): string {
 
 export default function LearnClient() {
   const params = useParams()
-  const courseId = typeof params?.id === 'string' ? params.id : ''
+  const searchParams = useSearchParams()
+  const paramId = typeof params?.id === 'string' ? params.id : ''
+  const queryId = searchParams?.get('id') ?? ''
+  const courseId = (paramId && paramId !== '1' ? paramId : queryId) || paramId
   const { user } = useAuth()
 
   const [sections, setSections] = useState<ServerSection[]>([])

@@ -40,7 +40,7 @@ export default function TeacherCoursesPage() {
             {
               header: 'Actions',
               accessor: (row) => (
-                <Button render={<Link href={`/dashboard/teacher/courses/${row.id}/curriculum`} />} size="sm" variant="default" className="gap-1.5 font-bold text-xs shadow-xs">
+                <Button render={<Link href={`/dashboard/teacher/courses/1/curriculum?id=${row.id}`} />} size="sm" variant="default" className="gap-1.5 font-bold text-xs shadow-xs">
                   <Video className="w-3.5 h-3.5" />
                   <span>ভিডিও ও লেসন আপলোড (Manage)</span>
                 </Button>

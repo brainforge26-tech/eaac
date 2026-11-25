@@ -131,7 +131,7 @@ export default function StudentCoursesPage() {
                     </Button>
                   )}
                   {isApproved && (
-                    <Button render={<Link href={`/dashboard/student/courses/${course?.id ?? ''}/learn`} />} size="sm" className="flex-1 font-bold">
+                    <Button render={<Link href={`/dashboard/student/courses/1/learn?id=${course?.id ?? ''}`} />} size="sm" className="flex-1 font-bold">
                       Continue Learning
                     </Button>
                   )}

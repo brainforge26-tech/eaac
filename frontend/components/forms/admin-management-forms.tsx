@@ -274,7 +274,7 @@ export function CourseRegistrationForm() {
       reset()
       if (values.courseType === 'VIDEO' || values.courseType === 'PDF') {
         toast.success('Course created! Now upload your videos or PDFs.')
-        router.push(`/dashboard/teacher/courses/${created.id}/curriculum`)
+        router.push(`/dashboard/teacher/courses/1/curriculum?id=${created.id}`)
       } else {
         toast.success('Course created successfully')
         router.push('/dashboard/admin/courses')

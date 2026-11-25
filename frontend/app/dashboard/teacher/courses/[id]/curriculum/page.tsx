@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import TeacherCurriculumClient from './TeacherCurriculumClient'
 
 export function generateStaticParams() {
@@ -5,5 +6,9 @@ export function generateStaticParams() {
 }
 
 export default function TeacherCourseCurriculumPage() {
-  return <TeacherCurriculumClient />
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading curriculum builder…</div>}>
+      <TeacherCurriculumClient />
+    </Suspense>
+  )
 }

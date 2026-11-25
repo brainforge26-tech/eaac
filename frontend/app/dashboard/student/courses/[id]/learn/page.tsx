@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import LearnClient from './LearnClient'
 
 export function generateStaticParams() {
@@ -5,5 +6,9 @@ export function generateStaticParams() {
 }
 
 export default function StudentCourseLearnPage() {
-  return <LearnClient />
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading course player…</div>}>
+      <LearnClient />
+    </Suspense>
+  )
 }

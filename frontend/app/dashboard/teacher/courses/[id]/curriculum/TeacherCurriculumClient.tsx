@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   getSectionsByCourse,
@@ -33,7 +33,10 @@ import { ArrowLeft, Plus, BookOpen, Layers } from 'lucide-react'
 
 export default function TeacherCurriculumClient() {
   const params = useParams()
-  const courseId = typeof params?.id === 'string' ? params.id : ''
+  const searchParams = useSearchParams()
+  const paramId = typeof params?.id === 'string' ? params.id : ''
+  const queryId = searchParams?.get('id') ?? ''
+  const courseId = (paramId && paramId !== '1' ? paramId : queryId) || paramId
   const { user } = useAuth()
 
   const [course, setCourse] = useState<ServerCourse | null>(null)
