@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, Controller } from 'react-hook-form'
@@ -10,6 +10,7 @@ import { RichTextEditor } from '@/components/ui/rich-text-editor'
 
 import { createStudent } from '@/serverdata/students'
 import { createCourse } from '@/serverdata/courses'
+import { getTeachers, type ServerTeacher } from '@/serverdata/teachers'
 import { createNotice } from '@/serverdata/notices'
 import { uploadAvatarToCloudinary } from '@/serverdata/avatar-upload'
 import { AvatarUpload } from '@/components/ui/image-upload'
@@ -222,12 +223,20 @@ function slugify(text: string) {
 
 export function CourseRegistrationForm() {
   const router = useRouter()
+  const [teachers, setTeachers] = useState<ServerTeacher[]>([])
+
+  useEffect(() => {
+    getTeachers({ limit: 100 })
+      .then(({ data }) => setTeachers(data))
+      .catch(() => {})
+  }, [])
 
   const {
     register,
     handleSubmit,
     reset,
     control,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<CourseFormValues>({
     resolver: zodResolver(courseSchema) as any,
@@ -239,15 +248,17 @@ export function CourseRegistrationForm() {
       duration: '',
       price: 0,
       level: 'Beginner',
-      seats: 25,
+      seats: 30,
       description: '',
       teacherId: '',
     },
   })
 
+  const selectedCourseType = watch('courseType')
+
   async function onSubmit(values: CourseFormValues) {
     try {
-      await createCourse({
+      const created = await createCourse({
         title: values.title,
         slug: slugify(values.title),
         category: values.category,
@@ -256,13 +267,18 @@ export function CourseRegistrationForm() {
         duration: values.duration,
         price: values.price,
         level: values.level,
-        seats: values.seats,
+        seats: values.courseType === 'REGULAR' ? values.seats : 999,
         description: values.description,
         teacherId: values.teacherId || undefined,
       })
-      toast.success('Course created successfully')
       reset()
-      router.push('/dashboard/admin/courses')
+      if (values.courseType === 'VIDEO' || values.courseType === 'PDF') {
+        toast.success('Course created! Now upload your videos or PDFs.')
+        router.push(`/dashboard/teacher/courses/${created.id}/curriculum`)
+      } else {
+        toast.success('Course created successfully')
+        router.push('/dashboard/admin/courses')
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to create course')
     }
@@ -309,41 +325,72 @@ export function CourseRegistrationForm() {
       />
 
       <div className="grid gap-2">
-        <Label htmlFor="course-duration">Duration</Label>
-        <Input id="course-duration" placeholder="8 weeks" {...register('duration')} />
+        <Label htmlFor="course-duration">
+          {selectedCourseType === 'VIDEO'
+            ? 'Course Length / Access (e.g. 20 Videos · Lifetime)'
+            : selectedCourseType === 'PDF'
+              ? 'Content Scope (e.g. 120 Pages · Lifetime)'
+              : 'Duration'}
+        </Label>
+        <Input
+          id="course-duration"
+          placeholder={
+            selectedCourseType === 'VIDEO'
+              ? '15 Videos / Lifetime Access'
+              : selectedCourseType === 'PDF'
+                ? '5 PDF Modules / Lifetime'
+                : '8 weeks'
+          }
+          {...register('duration')}
+        />
         {errors.duration ? <p className="text-sm text-destructive">{errors.duration.message}</p> : null}
+      </div>
+
+      <div className={`grid gap-4 ${selectedCourseType === 'REGULAR' ? 'sm:grid-cols-2' : ''}`}>
+        <div className="grid gap-2">
+          <Label htmlFor="course-price">Price (৳) — Put 0 for Free</Label>
+          <Input id="course-price" type="number" min={0} placeholder="1500" {...register('price')} />
+          {errors.price ? <p className="text-sm text-destructive">{errors.price.message}</p> : null}
+        </div>
+        {selectedCourseType === 'REGULAR' && (
+          <div className="grid gap-2">
+            <Label htmlFor="course-seat">Seats</Label>
+            <Input id="course-seat" type="number" min={1} placeholder="25" {...register('seats')} />
+            {errors.seats ? <p className="text-sm text-destructive">{errors.seats.message}</p> : null}
+          </div>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="course-price">Price (৳)</Label>
-          <Input id="course-price" type="number" min={0} placeholder="15000" {...register('price')} />
-          {errors.price ? <p className="text-sm text-destructive">{errors.price.message}</p> : null}
+          <Label htmlFor="course-level">Level</Label>
+          <select
+            id="course-level"
+            className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none"
+            {...register('level')}
+          >
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          {errors.level ? <p className="text-sm text-destructive">{errors.level.message}</p> : null}
         </div>
+
         <div className="grid gap-2">
-          <Label htmlFor="course-seat">Seats</Label>
-          <Input id="course-seat" type="number" min={1} placeholder="25" {...register('seats')} />
-          {errors.seats ? <p className="text-sm text-destructive">{errors.seats.message}</p> : null}
+          <Label htmlFor="course-teacher">Instructor (optional)</Label>
+          <select
+            id="course-teacher"
+            className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none"
+            {...register('teacherId')}
+          >
+            <option value="">-- Select Instructor --</option>
+            {teachers.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.user?.name ?? 'Teacher'} ({t.subject})
+              </option>
+            ))}
+          </select>
         </div>
-      </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor="course-level">Level</Label>
-        <select
-          id="course-level"
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none"
-          {...register('level')}
-        >
-          <option value="Beginner">Beginner</option>
-          <option value="Intermediate">Intermediate</option>
-          <option value="Advanced">Advanced</option>
-        </select>
-        {errors.level ? <p className="text-sm text-destructive">{errors.level.message}</p> : null}
-      </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor="course-teacher">Teacher ID (optional)</Label>
-        <Input id="course-teacher" placeholder="Teacher profile ID" {...register('teacherId')} />
       </div>
 
       <div className="grid gap-2">
@@ -362,8 +409,14 @@ export function CourseRegistrationForm() {
         {errors.description ? <p className="text-sm text-destructive">{errors.description.message}</p> : null}
       </div>
 
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Creating…' : 'Create Course'}
+      <Button type="submit" disabled={isSubmitting} className="h-11 font-semibold">
+        {isSubmitting
+          ? 'Creating…'
+          : selectedCourseType === 'VIDEO'
+            ? 'Create Course & Upload Videos →'
+            : selectedCourseType === 'PDF'
+              ? 'Create Course & Upload PDFs →'
+              : 'Create Course'}
       </Button>
     </form>
   )

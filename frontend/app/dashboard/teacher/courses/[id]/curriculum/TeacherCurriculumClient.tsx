@@ -18,6 +18,9 @@ import {
   deleteLesson,
   reorderLessons,
 } from '@/serverdata/lessons'
+import { getCourse, type ServerCourse } from '@/serverdata/courses'
+import { useAuth } from '@/hooks/use-auth'
+import { Badge } from '@/components/ui/badge'
 import { SectionItem } from '@/components/curriculum/SectionItem'
 import { SectionModal } from '@/components/curriculum/SectionModal'
 import { LessonModal } from '@/components/curriculum/LessonModal'
@@ -31,8 +34,11 @@ import { ArrowLeft, Plus, BookOpen, Layers } from 'lucide-react'
 export default function TeacherCurriculumClient() {
   const params = useParams()
   const courseId = typeof params?.id === 'string' ? params.id : ''
+  const { user } = useAuth()
 
+  const [course, setCourse] = useState<ServerCourse | null>(null)
   const [sections, setSections] = useState<ServerSection[]>([])
+  const [creatingQuickSection, setCreatingQuickSection] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -68,9 +74,28 @@ export default function TeacherCurriculumClient() {
 
   useEffect(() => {
     if (courseId) {
+      getCourse(courseId).then(setCourse).catch(() => {})
       fetchSections()
     }
   }, [courseId])
+
+  const handleQuickStartUpload = async () => {
+    if (!courseId) return
+    setCreatingQuickSection(true)
+    try {
+      const res = await createSection({ courseId, title: 'Module 1: Course Content' })
+      if (res.success && res.data) {
+        await fetchSections()
+        setActiveSectionId(res.data.id)
+        setLessonToEdit(null)
+        setIsLessonModalOpen(true)
+      }
+    } catch (err: any) {
+      toast.error(err?.message ?? 'Failed to initialize section')
+    } finally {
+      setCreatingQuickSection(false)
+    }
+  }
 
   const handleSaveSection = async (title: string) => {
     try {
@@ -210,18 +235,25 @@ export default function TeacherCurriculumClient() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <Link
-            href="/dashboard/teacher/courses"
+            href={user?.role === 'admin' ? '/dashboard/admin/courses' : '/dashboard/teacher/courses'}
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Assigned Courses</span>
+            <span>{user?.role === 'admin' ? 'Back to Admin Courses' : 'Back to Assigned Courses'}</span>
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
-            <BookOpen className="w-7 h-7 text-primary" />
-            <span>Course Curriculum Builder</span>
-          </h1>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
+              <BookOpen className="w-7 h-7 text-primary" />
+              <span>{course ? course.title : 'Course Curriculum Builder'}</span>
+            </h1>
+            {course?.courseType && (
+              <Badge variant={course.courseType === 'VIDEO' ? 'destructive' : 'secondary'}>
+                {course.courseType === 'VIDEO' ? 'Video Course' : course.courseType === 'PDF' ? 'PDF Course' : 'Regular Course'}
+              </Badge>
+            )}
+          </div>
           <p className="text-sm text-muted-foreground">
-            Organize modules into sections, upload PDFs & videos, and add YouTube lectures.
+            Upload PDFs, direct videos, or YouTube lectures organized into modules.
           </p>
         </div>
 
@@ -276,20 +308,39 @@ export default function TeacherCurriculumClient() {
         {!loading && !error && sections.length === 0 && (
           <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-border bg-muted/20">
             <Layers className="w-12 h-12 text-muted-foreground/50 mx-auto mb-3" />
-            <h3 className="text-lg font-bold text-foreground mb-1">No Curriculum Sections Yet</h3>
+            <h3 className="text-lg font-bold text-foreground mb-1">No Videos or PDFs Uploaded Yet</h3>
             <p className="text-sm text-muted-foreground max-w-md mx-auto mb-6">
-              Start building your course structure by adding your first section (e.g. Module 1: Introduction).
+              Click below to upload your first {course?.courseType === 'VIDEO' ? 'Video' : course?.courseType === 'PDF' ? 'PDF' : 'Lesson'} right away, or create a custom module section.
             </p>
-            <Button
-              onClick={() => {
-                setSectionToEdit(null)
-                setIsSectionModalOpen(true)
-              }}
-              className="gap-2 font-semibold"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create First Section</span>
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button
+                onClick={handleQuickStartUpload}
+                disabled={creatingQuickSection}
+                className="gap-2 font-semibold shadow-sm"
+              >
+                <Plus className="w-4 h-4" />
+                <span>
+                  {creatingQuickSection
+                    ? 'Preparing…'
+                    : course?.courseType === 'VIDEO'
+                      ? 'Upload First Video'
+                      : course?.courseType === 'PDF'
+                        ? 'Upload First PDF'
+                        : 'Quick Upload Lesson'}
+                </span>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSectionToEdit(null)
+                  setIsSectionModalOpen(true)
+                }}
+                className="gap-2 font-semibold"
+              >
+                <Layers className="w-4 h-4" />
+                <span>Create Custom Section</span>
+              </Button>
+            </div>
           </div>
         )}
 
@@ -336,6 +387,7 @@ export default function TeacherCurriculumClient() {
           onSave={handleSaveLesson}
           sectionId={activeSectionId}
           lessonToEdit={lessonToEdit}
+          defaultLessonType={course?.courseType === 'VIDEO' ? 'VIDEO' : 'PDF'}
         />
       )}
 

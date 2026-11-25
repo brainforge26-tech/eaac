@@ -119,6 +119,7 @@ const createLesson = async (req: Request): Promise<Lesson> => {
     lessonType,
     videoSource,
     youtubeUrl,
+    fileUrl: externalFileUrl,
     duration,
     order,
     isPreview,
@@ -142,16 +143,19 @@ const createLesson = async (req: Request): Promise<Lesson> => {
 
   // Handle Lesson Type logic
   if (lessonType === 'PDF') {
-    if (!multerFile?.buffer) {
-      throw new ApiError(httpStatus.BAD_REQUEST, 'PDF file is required for PDF lesson');
+    if (multerFile?.buffer) {
+      const uploaded = await uploadBufferToCloudinary(
+        multerFile.buffer,
+        multerFile.originalname ?? 'lesson.pdf',
+        'raw',
+      );
+      fileUrl = uploaded.secureUrl;
+      publicId = uploaded.publicId;
+    } else if (externalFileUrl) {
+      fileUrl = externalFileUrl;
+    } else {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'PDF file or external PDF URL is required for PDF lesson');
     }
-    const uploaded = await uploadBufferToCloudinary(
-      multerFile.buffer,
-      multerFile.originalname ?? 'lesson.pdf',
-      'raw',
-    );
-    fileUrl = uploaded.secureUrl;
-    publicId = uploaded.publicId;
     finalVideoSource = undefined;
   } else if (lessonType === 'VIDEO') {
     if (!videoSource) {
@@ -283,6 +287,9 @@ const updateLesson = async (req: Request): Promise<Lesson> => {
   if (body.order !== undefined) updateData.order = Number(body.order);
   if (body.isPreview !== undefined) updateData.isPreview = body.isPreview === true || (body as any).isPreview === 'true';
   if (body.isDownloadable !== undefined) updateData.isDownloadable = body.isDownloadable === true || (body as any).isDownloadable === 'true';
+  if (body.fileUrl !== undefined && existingLesson.lessonType === 'PDF' && !multerFile?.buffer) {
+    updateData.fileUrl = body.fileUrl;
+  }
 
   // If a new file is uploaded, replace existing Cloudinary resource
   if (multerFile?.buffer) {

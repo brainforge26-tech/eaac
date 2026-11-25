@@ -308,22 +308,32 @@ export function PublicCourseCurriculum({ course, instructor }: PublicCourseCurri
           <div className="mt-4">
             {activePreviewLesson?.lessonType === 'VIDEO' ? (
               activePreviewLesson.videoSource === 'YOUTUBE' && activePreviewLesson.youtubeUrl ? (
-                <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">
+                <div
+                  className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg select-none"
+                  onContextMenu={(e) => e.preventDefault()}
+                >
                   <iframe
-                    src={`https://www.youtube.com/embed/${extractYouTubeId(activePreviewLesson.youtubeUrl)}?autoplay=1`}
+                    src={`https://www.youtube-nocookie.com/embed/${extractYouTubeId(activePreviewLesson.youtubeUrl)}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3`}
                     title={activePreviewLesson.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                     className="absolute inset-0 h-full w-full border-0"
                   />
+                  <div className="absolute inset-x-0 top-0 h-14 z-10" onContextMenu={(e) => e.preventDefault()} />
+                  <div className="absolute bottom-0 right-12 h-11 w-28 z-10" onContextMenu={(e) => e.preventDefault()} />
                 </div>
               ) : activePreviewLesson.fileUrl ? (
-                <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">
+                <div
+                  className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg select-none"
+                  onContextMenu={(e) => e.preventDefault()}
+                >
                   <video
                     src={activePreviewLesson.fileUrl}
                     controls
                     autoPlay
-                    controlsList="nodownload"
+                    controlsList="nodownload noplaybackrate"
+                    disablePictureInPicture
+                    onContextMenu={(e) => e.preventDefault()}
                     className="h-full w-full object-contain"
                   />
                 </div>
@@ -333,9 +343,12 @@ export function PublicCourseCurriculum({ course, instructor }: PublicCourseCurri
                 </div>
               )
             ) : activePreviewLesson?.fileUrl ? (
-              <div className="h-[500px] w-full overflow-hidden rounded-2xl border border-border bg-background">
+              <div
+                className="h-[500px] w-full overflow-hidden rounded-2xl border border-border bg-background"
+                onContextMenu={(e) => e.preventDefault()}
+              >
                 <iframe
-                  src={activePreviewLesson.fileUrl}
+                  src={`${activePreviewLesson.fileUrl}${activePreviewLesson.isDownloadable === false ? '#toolbar=0&navpanes=0' : ''}`}
                   title={activePreviewLesson.title}
                   className="h-full w-full border-0"
                 />

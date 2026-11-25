@@ -22,6 +22,8 @@ const createLessonZodSchema = z.object({
           message: 'Invalid YouTube URL format',
         }),
       ),
+    fileUrl: z
+      .preprocess((val) => (val === '' || val === null ? undefined : val), z.string().url('Invalid PDF URL').optional()),
     duration: z
       .preprocess((val) => (val === '' || val === null || val === undefined ? undefined : Number(val)), z.number().optional()),
     order: z
@@ -46,6 +48,8 @@ const updateLessonZodSchema = z.object({
           message: 'Invalid YouTube URL format',
         }),
       ),
+    fileUrl: z
+      .preprocess((val) => (val === '' || val === null ? undefined : val), z.string().url('Invalid PDF URL').optional()),
     duration: z
       .preprocess((val) => (val === '' || val === null || val === undefined ? undefined : Number(val)), z.number().optional()),
     order: z

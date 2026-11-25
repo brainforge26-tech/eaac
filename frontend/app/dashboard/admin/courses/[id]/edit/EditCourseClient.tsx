@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, BookOpen, Save } from 'lucide-react'
+import { ArrowLeft, BookOpen, Save, Video } from 'lucide-react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -152,10 +152,16 @@ export default function EditCourseClient() {
             </p>
           </div>
 
-          <Button render={<Link href="/dashboard/admin/courses" />} variant="outline">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Courses
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button render={<Link href={`/dashboard/teacher/courses/${course.id}/curriculum`} />} className="gap-2">
+              <Video className="h-4 w-4" />
+              <span>Upload / Manage Videos & PDFs</span>
+            </Button>
+            <Button render={<Link href="/dashboard/admin/courses" />} variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Courses
+            </Button>
+          </div>
         </div>
       </div>
 

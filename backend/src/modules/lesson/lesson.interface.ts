@@ -12,6 +12,7 @@ export type ICreateLessonReq = {
   lessonType: LessonType;
   videoSource?: VideoSource;
   youtubeUrl?: string;
+  fileUrl?: string;
   duration?: number;
   order?: number;
   isPreview?: boolean;
@@ -22,6 +23,7 @@ export type IUpdateLessonReq = {
   title?: string;
   description?: string;
   youtubeUrl?: string;
+  fileUrl?: string;
   duration?: number;
   order?: number;
   isPreview?: boolean;

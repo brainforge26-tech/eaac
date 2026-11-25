@@ -41,6 +41,7 @@ interface LessonModalProps {
   onSave: (formData: FormData) => Promise<void>
   sectionId: string
   lessonToEdit?: ServerLesson | null
+  defaultLessonType?: 'PDF' | 'VIDEO'
   loading?: boolean
 }
 
@@ -56,13 +57,15 @@ export function LessonModal({
   onSave,
   sectionId,
   lessonToEdit,
+  defaultLessonType = 'PDF',
   loading = false,
 }: LessonModalProps) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [lessonType, setLessonType] = useState<'PDF' | 'VIDEO'>('PDF')
-  const [videoSource, setVideoSource] = useState<'UPLOAD' | 'YOUTUBE'>('UPLOAD')
+  const [lessonType, setLessonType] = useState<'PDF' | 'VIDEO'>(defaultLessonType)
+  const [videoSource, setVideoSource] = useState<'UPLOAD' | 'YOUTUBE'>('YOUTUBE')
   const [youtubeUrl, setYoutubeUrl] = useState('')
+  const [externalPdfUrl, setExternalPdfUrl] = useState('')
   const [duration, setDuration] = useState<number>(0)
   const [isPreview, setIsPreview] = useState(false)
   const [isDownloadable, setIsDownloadable] = useState(true)
@@ -78,8 +81,9 @@ export function LessonModal({
       setTitle(lessonToEdit.title)
       setDescription(lessonToEdit.description ?? '')
       setLessonType(lessonToEdit.lessonType)
-      setVideoSource(lessonToEdit.videoSource ?? 'UPLOAD')
+      setVideoSource(lessonToEdit.videoSource ?? 'YOUTUBE')
       setYoutubeUrl(lessonToEdit.youtubeUrl ?? '')
+      setExternalPdfUrl(lessonToEdit.lessonType === 'PDF' ? (lessonToEdit.fileUrl ?? '') : '')
       setDuration(lessonToEdit.duration ? Math.round(lessonToEdit.duration / 60) : 0)
       setIsPreview(lessonToEdit.isPreview ?? false)
       setIsDownloadable(lessonToEdit.isDownloadable ?? true)
@@ -87,9 +91,10 @@ export function LessonModal({
     } else {
       setTitle('')
       setDescription('')
-      setLessonType('PDF')
-      setVideoSource('UPLOAD')
+      setLessonType(defaultLessonType)
+      setVideoSource('YOUTUBE')
       setYoutubeUrl('')
+      setExternalPdfUrl('')
       setDuration(0)
       setIsPreview(false)
       setIsDownloadable(true)
@@ -98,7 +103,7 @@ export function LessonModal({
     setUploadProgress(0)
     setIsUploading(false)
     setErrorMessage(null)
-  }, [lessonToEdit, isOpen])
+  }, [lessonToEdit, isOpen, defaultLessonType])
 
   const youtubeId = extractYouTubeId(youtubeUrl)
   const isYouTubeValid = !youtubeUrl || youtubeId !== null
@@ -106,13 +111,25 @@ export function LessonModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0]
-      if (lessonType === 'PDF' && file.type !== 'application/pdf') {
-        setErrorMessage('Please select a valid PDF file')
-        return
+      if (lessonType === 'PDF') {
+        if (file.type !== 'application/pdf') {
+          setErrorMessage('Please select a valid PDF file')
+          return
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          setErrorMessage('PDF exceeds 10 MB Cloudinary limit. Please compress it or paste an External PDF URL below.')
+          return
+        }
       }
-      if (lessonType === 'VIDEO' && !file.type.startsWith('video/')) {
-        setErrorMessage('Please select a valid video file (.mp4, .webm, .mov)')
-        return
+      if (lessonType === 'VIDEO') {
+        if (!file.type.startsWith('video/')) {
+          setErrorMessage('Please select a valid video file (.mp4, .webm, .mov)')
+          return
+        }
+        if (file.size > 100 * 1024 * 1024) {
+          setErrorMessage('Video file exceeds 100 MB limit. For larger classes, please use a YouTube Unlisted link.')
+          return
+        }
       }
       setErrorMessage(null)
       setSelectedFile(file)
@@ -134,8 +151,8 @@ export function LessonModal({
     }
 
     if (!lessonToEdit) {
-      if (lessonType === 'PDF' && !selectedFile) {
-        setErrorMessage('Please select a PDF file to upload')
+      if (lessonType === 'PDF' && !selectedFile && !externalPdfUrl.trim()) {
+        setErrorMessage('Please upload a PDF file or paste an External PDF URL')
         return
       }
       if (lessonType === 'VIDEO' && videoSource === 'UPLOAD' && !selectedFile) {
@@ -163,6 +180,9 @@ export function LessonModal({
     formData.append('isPreview', String(isPreview))
     if (lessonType === 'PDF') {
       formData.append('isDownloadable', String(isDownloadable))
+      if (!selectedFile && externalPdfUrl.trim()) {
+        formData.append('fileUrl', externalPdfUrl.trim())
+      }
     }
 
     if (selectedFile) {
@@ -307,8 +327,23 @@ export function LessonModal({
                         </a>
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground">Max file size: 100MB.</p>
+                      <p className="text-xs text-muted-foreground">Max direct upload: 10 MB (Cloudinary).</p>
                     )}
+
+                    <div className="pt-2 border-t border-border/50 space-y-1.5">
+                      <Label htmlFor="external-pdf-url" className="text-xs font-medium text-muted-foreground">
+                        Or paste External PDF URL (for files &gt; 10 MB, e.g. Google Drive / Direct PDF)
+                      </Label>
+                      <Input
+                        id="external-pdf-url"
+                        type="url"
+                        placeholder="https://drive.google.com/file/d/.../preview"
+                        value={externalPdfUrl}
+                        onChange={(e) => setExternalPdfUrl(e.target.value)}
+                        disabled={loading || isUploading || Boolean(selectedFile)}
+                        className="h-9 text-xs bg-background"
+                      />
+                    </div>
                   </div>
                 )}
 

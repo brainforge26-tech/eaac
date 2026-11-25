@@ -87,7 +87,7 @@ export function CourseCard({ course }: { course: CourseWithTeacher }) {
           </span>
           <span className="flex items-center gap-1">
             <Users className="size-3 shrink-0" />
-            {course.seats} seats
+            {courseType === 'VIDEO' || courseType === 'PDF' ? 'Online Access' : `${course.seats} seats`}
           </span>
         </div>
       </CardContent>

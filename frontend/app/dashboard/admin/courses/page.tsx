@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, BookOpen, Plus, Pencil, Trash2, Video } from 'lucide-react'
+import { ArrowLeft, BookOpen, Plus, Pencil, Trash2, Video, FileText } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { getCourses } from '@/services'
@@ -128,10 +128,24 @@ export default function AdminCoursesPage() {
                       render={<Link href={`/dashboard/teacher/courses/${row.id}/curriculum`} />}
                       size="sm"
                       variant="outline"
-                      className="h-7 px-2 text-xs border-primary/30"
+                      className="h-7 px-2 text-xs border-primary/30 text-primary hover:bg-primary/10"
                     >
-                      <Video className="size-3 mr-1 text-primary" />
-                      Curriculum
+                      {row.courseType === 'VIDEO' ? (
+                        <>
+                          <Video className="size-3 mr-1" />
+                          Upload Videos
+                        </>
+                      ) : row.courseType === 'PDF' ? (
+                        <>
+                          <FileText className="size-3 mr-1" />
+                          Upload PDFs
+                        </>
+                      ) : (
+                        <>
+                          <BookOpen className="size-3 mr-1" />
+                          Curriculum
+                        </>
+                      )}
                     </Button>
                     <Button
                       render={<Link href={`/dashboard/admin/courses/${row.id}/edit`} />}
