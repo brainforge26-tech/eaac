@@ -28,6 +28,8 @@ const createLessonZodSchema = z.object({
       .preprocess((val) => (val === '' || val === null || val === undefined ? undefined : Number(val)), z.number().optional()),
     isPreview: z
       .preprocess((val) => val === true || val === 'true', z.boolean().optional()),
+    isDownloadable: z
+      .preprocess((val) => (val === undefined ? undefined : val === true || val === 'true'), z.boolean().optional()),
   }),
 });
 
@@ -50,6 +52,8 @@ const updateLessonZodSchema = z.object({
       .preprocess((val) => (val === '' || val === null || val === undefined ? undefined : Number(val)), z.number().optional()),
     isPreview: z
       .preprocess((val) => val === true || val === 'true', z.boolean().optional()),
+    isDownloadable: z
+      .preprocess((val) => (val === undefined ? undefined : val === true || val === 'true'), z.boolean().optional()),
   }),
 });
 

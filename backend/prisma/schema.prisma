@@ -51,6 +51,8 @@ model Course {
   title       String
   slug        String       @unique
   category    String
+  courseType  CourseType   @default(REGULAR)
+  thumbnail   String?
   description String
   duration    String
   price       Float
@@ -252,6 +254,12 @@ enum CourseLevel {
   Advanced
 }
 
+enum CourseType {
+  REGULAR
+  VIDEO
+  PDF
+}
+
 enum EnrollmentStatus {
   pending
   approved
@@ -314,6 +322,7 @@ model Lesson {
   duration           Float?           @default(0)
   order              Int              @default(0)
   isPreview          Boolean          @default(false)
+  isDownloadable     Boolean          @default(true)
   createdBy          String
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt

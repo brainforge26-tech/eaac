@@ -3,12 +3,15 @@ import { apiGet, apiPost, apiPut, apiPatch, apiDelete } from './api'
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type CourseLevel = 'Beginner' | 'Intermediate' | 'Advanced'
+export type CourseType = 'REGULAR' | 'VIDEO' | 'PDF'
 
 export interface ServerCourse {
   id: string
   title: string
   slug: string
   category: string
+  courseType: CourseType
+  thumbnail: string | null
   description: string
   duration: string
   price: number
@@ -25,6 +28,7 @@ export interface ServerCourse {
 export interface CourseFilters {
   searchTerm?: string
   category?: string
+  courseType?: CourseType
   level?: CourseLevel
   popular?: boolean
   page?: number
@@ -40,6 +44,8 @@ export interface CreateCoursePayload {
   title: string
   slug?: string
   category: string
+  courseType?: CourseType
+  thumbnail?: string | null
   description: string
   duration: string
   price: number
@@ -60,6 +66,7 @@ export async function getCourses(filters: CourseFilters = {}): Promise<CoursesRe
   const params = new URLSearchParams()
   if (filters.searchTerm) params.set('searchTerm', filters.searchTerm)
   if (filters.category)   params.set('category', filters.category)
+  if (filters.courseType) params.set('courseType', filters.courseType)
   if (filters.level)      params.set('level', filters.level)
   if (filters.popular !== undefined) params.set('popular', String(filters.popular))
   if (filters.page)       params.set('page', String(filters.page))

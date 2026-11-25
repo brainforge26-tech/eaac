@@ -13,6 +13,7 @@ import { createCourse } from '@/serverdata/courses'
 import { createNotice } from '@/serverdata/notices'
 import { uploadAvatarToCloudinary } from '@/serverdata/avatar-upload'
 import { AvatarUpload } from '@/components/ui/image-upload'
+import { CourseThumbnailUpload } from '@/components/courses/course-thumbnail-upload'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -197,6 +198,8 @@ export function StudentRegistrationForm() {
 const courseSchema = z.object({
   title: z.string().trim().min(3, 'Course title is required.'),
   category: z.string().trim().min(2, 'Category is required.'),
+  courseType: z.enum(['REGULAR', 'VIDEO', 'PDF']).default('REGULAR'),
+  thumbnail: z.string().optional(),
   duration: z.string().trim().min(2, 'Duration is required.'),
   price: z.coerce.number().min(0, 'Price is required.'),
   level: z.enum(['Beginner', 'Intermediate', 'Advanced']),
@@ -231,6 +234,8 @@ export function CourseRegistrationForm() {
     defaultValues: {
       title: '',
       category: '',
+      courseType: 'REGULAR',
+      thumbnail: '',
       duration: '',
       price: 0,
       level: 'Beginner',
@@ -246,6 +251,8 @@ export function CourseRegistrationForm() {
         title: values.title,
         slug: slugify(values.title),
         category: values.category,
+        courseType: values.courseType,
+        thumbnail: values.thumbnail || null,
         duration: values.duration,
         price: values.price,
         level: values.level,
@@ -269,11 +276,37 @@ export function CourseRegistrationForm() {
         {errors.title ? <p className="text-sm text-destructive">{errors.title.message}</p> : null}
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="course-category">Category</Label>
-        <Input id="course-category" placeholder="UI / UX" {...register('category')} />
-        {errors.category ? <p className="text-sm text-destructive">{errors.category.message}</p> : null}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <Label htmlFor="course-type">Course Type</Label>
+          <select
+            id="course-type"
+            className="h-9 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none"
+            {...register('courseType')}
+          >
+            <option value="REGULAR">Regular / Coaching Course</option>
+            <option value="VIDEO">Video Course (Sell Recorded Classes)</option>
+            <option value="PDF">PDF Course (Sell Notes / eBooks)</option>
+          </select>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="course-category">Category</Label>
+          <Input id="course-category" placeholder="UI / UX or Academic" {...register('category')} />
+          {errors.category ? <p className="text-sm text-destructive">{errors.category.message}</p> : null}
+        </div>
       </div>
+
+      <Controller
+        name="thumbnail"
+        control={control}
+        render={({ field }) => (
+          <CourseThumbnailUpload
+            value={field.value}
+            onChange={field.onChange}
+            disabled={isSubmitting}
+          />
+        )}
+      />
 
       <div className="grid gap-2">
         <Label htmlFor="course-duration">Duration</Label>

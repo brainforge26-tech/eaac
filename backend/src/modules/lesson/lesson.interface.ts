@@ -15,6 +15,7 @@ export type ICreateLessonReq = {
   duration?: number;
   order?: number;
   isPreview?: boolean;
+  isDownloadable?: boolean;
 };
 
 export type IUpdateLessonReq = {
@@ -24,6 +25,7 @@ export type IUpdateLessonReq = {
   duration?: number;
   order?: number;
   isPreview?: boolean;
+  isDownloadable?: boolean;
 };
 
 export type IReorderLessonsReq = {

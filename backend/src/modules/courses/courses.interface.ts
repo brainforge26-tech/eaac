@@ -1,9 +1,11 @@
-import { CourseLevel } from '@prisma/client';
+import { CourseLevel, CourseType } from '@prisma/client';
 
 export interface ICourse {
   title: string;
   slug?: string;
   category: string;
+  courseType?: CourseType;
+  thumbnail?: string | null;
   description: string;
   duration: string;
   price: number;
@@ -18,6 +20,7 @@ export interface ICourse {
 export interface ICourseFilters {
   searchTerm?: string;
   category?: string;
+  courseType?: CourseType;
   level?: CourseLevel;
   popular?: boolean;
 }

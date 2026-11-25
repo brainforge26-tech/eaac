@@ -1,6 +1,7 @@
 export const courseFilterableFields = [
   'searchTerm',
   'category',
+  'courseType',
   'level',
   'popular',
 ];

@@ -14,6 +14,7 @@ export interface ServerLesson {
   duration?: number | null;
   order: number;
   isPreview: boolean;
+  isDownloadable?: boolean;
   createdBy: string;
   createdAt: string;
   updatedAt: string;

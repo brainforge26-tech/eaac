@@ -122,9 +122,11 @@ const createLesson = async (req: Request): Promise<Lesson> => {
     duration,
     order,
     isPreview,
+    isDownloadable,
   } = req.body;
 
   const parsedIsPreview = isPreview === true || isPreview === 'true';
+  const parsedIsDownloadable = isDownloadable === undefined ? true : (isDownloadable === true || isDownloadable === 'true');
   const parsedDuration = duration ? Number(duration) : undefined;
   const parsedOrder = order !== undefined && order !== null && order !== '' ? Number(order) : undefined;
 
@@ -204,6 +206,7 @@ const createLesson = async (req: Request): Promise<Lesson> => {
       duration: computedDuration ?? 0,
       order: nextOrder,
       isPreview: parsedIsPreview,
+      isDownloadable: parsedIsDownloadable,
       createdBy: user.id,
     },
   });
@@ -279,6 +282,7 @@ const updateLesson = async (req: Request): Promise<Lesson> => {
   if (body.duration !== undefined) updateData.duration = Number(body.duration);
   if (body.order !== undefined) updateData.order = Number(body.order);
   if (body.isPreview !== undefined) updateData.isPreview = body.isPreview === true || (body as any).isPreview === 'true';
+  if (body.isDownloadable !== undefined) updateData.isDownloadable = body.isDownloadable === true || (body as any).isDownloadable === 'true';
 
   // If a new file is uploaded, replace existing Cloudinary resource
   if (multerFile?.buffer) {

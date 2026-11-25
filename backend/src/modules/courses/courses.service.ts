@@ -66,6 +66,10 @@ const getAllCoursesFromDb = async (
     andConditions.push({ category: { equals: filters.category, mode: 'insensitive' } });
   }
 
+  if (filters.courseType) {
+    andConditions.push({ courseType: filters.courseType });
+  }
+
   if (filters.level) {
     andConditions.push({ level: filters.level });
   }

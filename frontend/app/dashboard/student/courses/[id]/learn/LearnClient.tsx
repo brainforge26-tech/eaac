@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useAuth } from '@/hooks/use-auth'
 import { toast } from 'sonner'
 import {
   ArrowLeft,
@@ -31,6 +32,8 @@ import {
   BookOpen,
   Award,
   PlayCircle,
+  Lock,
+  ShieldCheck,
 } from 'lucide-react'
 
 function YoutubeIcon({ className = "w-4 h-4 text-red-500" }: { className?: string }) {
@@ -59,6 +62,7 @@ function formatDuration(seconds?: number | null): string {
 export default function LearnClient() {
   const params = useParams()
   const courseId = typeof params?.id === 'string' ? params.id : ''
+  const { user } = useAuth()
 
   const [sections, setSections] = useState<ServerSection[]>([])
   const [activeLesson, setActiveLesson] = useState<ServerLesson | null>(null)
@@ -209,17 +213,38 @@ export default function LearnClient() {
           <div className="lg:col-span-2 space-y-5">
             {activeLesson ? (
               <div className="space-y-5">
-                <div className="rounded-2xl border border-border bg-black overflow-hidden shadow-lg">
+                <div
+                  className="rounded-2xl border border-border bg-black overflow-hidden shadow-lg relative select-none"
+                  onContextMenu={(e) => e.preventDefault()}
+                >
                   {activeLesson.lessonType === 'VIDEO' && activeLesson.videoSource === 'YOUTUBE' && (
-                    <div className="aspect-video w-full">
+                    <div className="relative aspect-video w-full overflow-hidden">
                       {extractYouTubeId(activeLesson.youtubeUrl) ? (
-                        <iframe
-                          src={`https://www.youtube.com/embed/${extractYouTubeId(activeLesson.youtubeUrl)}?autoplay=1`}
-                          className="w-full h-full"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          title={activeLesson.title}
-                        />
+                        <>
+                          <iframe
+                            src={`https://www.youtube-nocookie.com/embed/${extractYouTubeId(activeLesson.youtubeUrl)}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3`}
+                            className="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            title={activeLesson.title}
+                          />
+                          {/* Top bar click-shield to block "Copy link / Share / Watch later" */}
+                          <div
+                            className="absolute inset-x-0 top-0 h-14 z-10"
+                            onContextMenu={(e) => e.preventDefault()}
+                          />
+                          {/* Bottom-right click-shield to block "Watch on YouTube" logo */}
+                          <div
+                            className="absolute bottom-0 right-12 h-11 w-28 z-10"
+                            onContextMenu={(e) => e.preventDefault()}
+                          />
+                          {/* Dynamic Student Watermark */}
+                          {user && (
+                            <div className="pointer-events-none absolute right-4 top-16 z-20 rounded bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/70 backdrop-blur-[1px]">
+                              {user.name} · {user.email}
+                            </div>
+                          )}
+                        </>
                       ) : (
                         <div className="flex items-center justify-center h-full text-white/60 text-sm">
                           Invalid YouTube URL
@@ -229,16 +254,25 @@ export default function LearnClient() {
                   )}
 
                   {activeLesson.lessonType === 'VIDEO' && activeLesson.videoSource === 'UPLOAD' && (
-                    <div className="aspect-video w-full bg-black">
+                    <div className="relative aspect-video w-full bg-black">
                       {activeLesson.fileUrl ? (
-                        <video
-                          src={activeLesson.fileUrl}
-                          controls
-                          autoPlay
-                          controlsList="nodownload"
-                          poster={activeLesson.thumbnail ?? undefined}
-                          className="w-full h-full object-contain"
-                        />
+                        <>
+                          <video
+                            src={activeLesson.fileUrl}
+                            controls
+                            autoPlay
+                            controlsList="nodownload noplaybackrate"
+                            disablePictureInPicture
+                            onContextMenu={(e) => e.preventDefault()}
+                            poster={activeLesson.thumbnail ?? undefined}
+                            className="w-full h-full object-contain"
+                          />
+                          {user && (
+                            <div className="pointer-events-none absolute right-4 top-4 z-20 rounded bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/70 backdrop-blur-[1px]">
+                              {user.name} · {user.email}
+                            </div>
+                          )}
+                        </>
                       ) : (
                         <div className="flex items-center justify-center h-full text-white/60 text-sm">
                           Video file URL not available
@@ -248,34 +282,73 @@ export default function LearnClient() {
                   )}
 
                   {activeLesson.lessonType === 'PDF' && (
-                    <div className="p-6 bg-card text-card-foreground min-h-[450px] flex flex-col items-center justify-center gap-4">
-                      <FileText className="w-16 h-16 text-primary animate-bounce" />
-                      <h3 className="text-xl font-bold text-center">{activeLesson.title}</h3>
-                      <p className="text-sm text-muted-foreground text-center max-w-md">
-                        This lesson includes a PDF lecture document. Click below to view or download.
-                      </p>
+                    <div
+                      className="p-5 sm:p-6 bg-card text-card-foreground flex flex-col gap-4"
+                      onContextMenu={(e) => e.preventDefault()}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
+                        <div className="flex items-center gap-3">
+                          <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <FileText className="w-5 h-5" />
+                          </span>
+                          <div>
+                            <h3 className="text-base sm:text-lg font-bold">{activeLesson.title}</h3>
+                            <p className="text-xs text-muted-foreground">
+                              {activeLesson.isDownloadable !== false
+                                ? 'PDF Lecture Document — View online or download'
+                                : 'View-Only PDF Document (Download disabled by Admin)'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {activeLesson.fileUrl ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            {activeLesson.isDownloadable !== false ? (
+                              <>
+                                <a
+                                  href={activeLesson.fileUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-muted font-semibold text-xs transition-all"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                  <span>Open Tab</span>
+                                </a>
+                                <a
+                                  href={activeLesson.fileUrl}
+                                  download
+                                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-xs shadow-sm hover:opacity-90 transition-all"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                  <span>Download PDF</span>
+                                </a>
+                              </>
+                            ) : (
+                              <Badge variant="secondary" className="gap-1.5 px-3 py-1.5 text-xs">
+                                <Lock className="w-3.5 h-3.5 text-amber-600" />
+                                <span>View Only</span>
+                              </Badge>
+                            )}
+                          </div>
+                        ) : null}
+                      </div>
+
                       {activeLesson.fileUrl ? (
-                        <div className="flex flex-wrap items-center gap-3 mt-2">
-                          <a
-                            href={activeLesson.fileUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm shadow-md hover:opacity-90 transition-all"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                            <span>Open PDF in New Tab</span>
-                          </a>
-                          <a
-                            href={activeLesson.fileUrl}
-                            download
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-background hover:bg-muted font-semibold text-sm shadow-xs transition-all"
-                          >
-                            <Download className="w-4 h-4" />
-                            <span>Download PDF</span>
-                          </a>
+                        <div className="relative w-full h-[550px] rounded-xl overflow-hidden border border-border bg-muted/30">
+                          <iframe
+                            src={`${activeLesson.fileUrl}${activeLesson.isDownloadable === false ? '#toolbar=0&navpanes=0' : ''}`}
+                            className="w-full h-full"
+                            title={activeLesson.title}
+                          />
+                          {activeLesson.isDownloadable === false && (
+                            <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[10px] text-white/80">
+                              <ShieldCheck className="w-3 h-3" />
+                              <span>Protected View</span>
+                            </div>
+                          )}
                         </div>
                       ) : (
-                        <p className="text-xs text-muted-foreground">PDF file link restricted</p>
+                        <p className="text-xs text-muted-foreground py-12 text-center">PDF file link restricted</p>
                       )}
                     </div>
                   )}

@@ -65,6 +65,7 @@ export function LessonModal({
   const [youtubeUrl, setYoutubeUrl] = useState('')
   const [duration, setDuration] = useState<number>(0)
   const [isPreview, setIsPreview] = useState(false)
+  const [isDownloadable, setIsDownloadable] = useState(true)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
   // Upload progress simulation state
@@ -81,6 +82,7 @@ export function LessonModal({
       setYoutubeUrl(lessonToEdit.youtubeUrl ?? '')
       setDuration(lessonToEdit.duration ? Math.round(lessonToEdit.duration / 60) : 0)
       setIsPreview(lessonToEdit.isPreview ?? false)
+      setIsDownloadable(lessonToEdit.isDownloadable ?? true)
       setSelectedFile(null)
     } else {
       setTitle('')
@@ -90,6 +92,7 @@ export function LessonModal({
       setYoutubeUrl('')
       setDuration(0)
       setIsPreview(false)
+      setIsDownloadable(true)
       setSelectedFile(null)
     }
     setUploadProgress(0)
@@ -158,6 +161,9 @@ export function LessonModal({
       formData.append('duration', String(duration * 60))
     }
     formData.append('isPreview', String(isPreview))
+    if (lessonType === 'PDF') {
+      formData.append('isDownloadable', String(isDownloadable))
+    }
 
     if (selectedFile) {
       formData.append('file', selectedFile)
@@ -435,6 +441,27 @@ export function LessonModal({
                     </label>
                   </div>
                 </div>
+
+                {lessonType === 'PDF' && (
+                  <label className="flex items-center gap-3 p-3 rounded-xl border border-border/80 bg-card cursor-pointer hover:bg-muted/50 transition-all">
+                    <input
+                      type="checkbox"
+                      checked={isDownloadable}
+                      onChange={(e) => setIsDownloadable(e.target.checked)}
+                      disabled={loading || isUploading}
+                      className="w-4 h-4 rounded accent-primary cursor-pointer"
+                    />
+                    <div className="text-xs">
+                      <div className="font-bold text-foreground flex items-center gap-1">
+                        <FileText className="w-3.5 h-3.5 text-sky-600" />
+                        <span>Allow PDF Download</span>
+                      </div>
+                      <div className="text-muted-foreground text-[11px]">
+                        Uncheck to restrict enrolled students to online view-only mode
+                      </div>
+                    </div>
+                  </label>
+                )}
 
                 {/* Upload Progress Bar */}
                 {isUploading && (

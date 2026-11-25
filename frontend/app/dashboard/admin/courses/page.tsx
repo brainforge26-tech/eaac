@@ -92,9 +92,23 @@ export default function AdminCoursesPage() {
               {
                 header: 'Course',
                 accessor: (row) => (
-                  <div className="flex flex-col">
-                    <span className="font-medium text-foreground">{row.title}</span>
-                    <span className="text-xs text-muted-foreground">{row.category}</span>
+                  <div className="flex items-center gap-3">
+                    {row.thumbnail ? (
+                      <img
+                        src={row.thumbnail}
+                        alt={row.title}
+                        className="h-10 w-16 shrink-0 rounded-lg object-cover border border-border/60"
+                      />
+                    ) : null}
+                    <div className="flex flex-col">
+                      <span className="font-medium text-foreground">{row.title}</span>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                          {row.courseType === 'VIDEO' ? 'Video Course' : row.courseType === 'PDF' ? 'PDF Course' : 'Regular'}
+                        </Badge>
+                        <span className="text-xs text-muted-foreground">{row.category}</span>
+                      </div>
+                    </div>
                   </div>
                 ),
               },

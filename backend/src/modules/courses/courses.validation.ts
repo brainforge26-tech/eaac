@@ -1,11 +1,13 @@
 import { z } from 'zod';
-import { CourseLevel } from '@prisma/client';
+import { CourseLevel, CourseType } from '@prisma/client';
 
 const createCourseSchema = z.object({
   body: z.object({
     title: z.string().min(1, 'Title is required'),
     slug: z.string().optional(),
     category: z.string().min(1, 'Category is required'),
+    courseType: z.nativeEnum(CourseType).default(CourseType.REGULAR),
+    thumbnail: z.string().optional().nullable(),
     description: z.string().min(1, 'Description is required'),
     duration: z.string().min(1, 'Duration is required'),
     price: z.preprocess((val) => Number(val), z.number().nonnegative('Price must be non-negative')),
@@ -23,6 +25,8 @@ const updateCourseSchema = z.object({
     title: z.string().min(1).optional(),
     slug: z.string().optional(),
     category: z.string().min(1).optional(),
+    courseType: z.nativeEnum(CourseType).optional(),
+    thumbnail: z.string().optional().nullable(),
     description: z.string().min(1).optional(),
     duration: z.string().min(1).optional(),
     price: z.preprocess((val) => (val === undefined || val === null || val === '' ? undefined : Number(val)), z.number().nonnegative().optional()),

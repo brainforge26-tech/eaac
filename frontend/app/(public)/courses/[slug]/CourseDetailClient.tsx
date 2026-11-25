@@ -99,12 +99,28 @@ export default function CourseDetailClient() {
         <div className="w-[90%] max-w-[1440px] mx-auto px-4 py-10 md:px-6 md:py-14">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="flex flex-col gap-4 flex-1">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant="secondary" className="w-fit text-sm font-semibold px-3 py-1">{course.category}</Badge>
                 <Badge variant="outline" className="w-fit border-primary/30 text-primary font-medium text-xs">
                   {course.level} Level
                 </Badge>
+                {course.courseType === 'VIDEO' && (
+                  <Badge className="w-fit bg-rose-600 text-white text-xs">ভিডিও কোর্স</Badge>
+                )}
+                {course.courseType === 'PDF' && (
+                  <Badge className="w-fit bg-sky-600 text-white text-xs">পিডিএফ কোর্স</Badge>
+                )}
               </div>
+
+              {course.thumbnail && (
+                <div className="aspect-video w-full max-w-xl overflow-hidden rounded-2xl border border-border/60 shadow-md">
+                  <img
+                    src={course.thumbnail}
+                    alt={course.title}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
 
               <div className="flex items-start gap-5">
                 <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-sm">

@@ -15,10 +15,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RichTextEditor } from '@/components/ui/rich-text-editor'
+import { CourseThumbnailUpload } from '@/components/courses/course-thumbnail-upload'
 
 const editSchema = z.object({
   title: z.string().trim().min(3, 'Course title is required'),
   category: z.string().trim().min(1, 'Category is required'),
+  courseType: z.enum(['REGULAR', 'VIDEO', 'PDF']).default('REGULAR'),
+  thumbnail: z.string().optional(),
   duration: z.string().trim().min(1, 'Duration is required'),
   price: z.coerce.number().min(0, 'Price must be 0 or more'),
   level: z.enum(['Beginner', 'Intermediate', 'Advanced']),
@@ -72,6 +75,8 @@ export default function EditCourseClient() {
         reset({
           title: found.title,
           category: found.category,
+          courseType: found.courseType ?? 'REGULAR',
+          thumbnail: found.thumbnail ?? '',
           duration: found.duration,
           price: found.price,
           level: found.level,
@@ -92,6 +97,8 @@ export default function EditCourseClient() {
         title: values.title,
         slug: slugify(values.title),
         category: values.category,
+        courseType: values.courseType,
+        thumbnail: values.thumbnail || null,
         duration: values.duration,
         price: values.price,
         level: values.level,
@@ -160,7 +167,20 @@ export default function EditCourseClient() {
             {errors.title && <p className="text-sm text-destructive">{errors.title.message}</p>}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-2">
+              <Label htmlFor="c-type" className="font-semibold">Course Type</Label>
+              <select
+                id="c-type"
+                className="h-9 rounded-xl border border-input bg-background px-3 text-sm font-medium outline-none focus:ring-2 focus:ring-primary/20"
+                {...register('courseType')}
+              >
+                <option value="REGULAR">Regular / Coaching</option>
+                <option value="VIDEO">Video Course</option>
+                <option value="PDF">PDF Course</option>
+              </select>
+            </div>
+
             <div className="grid gap-2">
               <Label htmlFor="c-category" className="font-semibold">Category</Label>
               <Input id="c-category" placeholder="Web Development" {...register('category')} />
@@ -173,6 +193,18 @@ export default function EditCourseClient() {
               {errors.duration && <p className="text-sm text-destructive">{errors.duration.message}</p>}
             </div>
           </div>
+
+          <Controller
+            name="thumbnail"
+            control={control}
+            render={({ field }) => (
+              <CourseThumbnailUpload
+                value={field.value}
+                onChange={field.onChange}
+                disabled={isSubmitting}
+              />
+            )}
+          />
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="grid gap-2">
